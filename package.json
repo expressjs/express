@@ -77,7 +77,7 @@
     "morgan": "1.12.1",
     "nyc": "^18.0.0",
     "pbkdf2-password": "1.2.1",
-    "supertest": "^6.3.0",
+    "supertest": "^7.3.2",
     "vhost": "~3.0.2"
   },
   "engines": {
