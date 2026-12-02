@@ -44,6 +44,22 @@ describe('res', function(){
       .expect('Location', 'https://google.com?q=%A710')
       .expect(302, done)
     })
+
+    it('should not set Content-Length when Transfer-Encoding is already set', function(done){
+      var app = express();
+
+      app.use(function(req, res){
+        res.set('Transfer-Encoding', 'chunked');
+        res.redirect('http://google.com');
+      });
+
+      request(app)
+      .get('/')
+      .expect('Transfer-Encoding', 'chunked')
+      .expect(utils.shouldNotHaveHeader('Content-Length'))
+      .expect('Location', 'http://google.com')
+      .expect(302, done)
+    })
   })
 
   describe('.redirect(status, url)', function(){
