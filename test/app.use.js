@@ -539,4 +539,96 @@ describe('app', function(){
       .expect(200, 'saw GET / through /', done);
     })
   })
+
+  describe('circular mount warning', function () {
+    var warnings = []
+    var onWarning
+
+    beforeEach(function () {
+      warnings = []
+      onWarning = function (warning) {
+        if (warning.name === 'CircularMountWarning') {
+          warnings.push(warning)
+        }
+      }
+      process.on('warning', onWarning)
+    })
+
+    afterEach(function () {
+      process.removeListener('warning', onWarning)
+    })
+
+    it('should emit a warning when mounting an app on itself', function (done) {
+      var app = express()
+      assert.throws(function () {
+        app.use('/self', app)
+      }, TypeError)
+
+      setImmediate(function () {
+        assert.strictEqual(warnings.length, 1)
+        assert.match(warnings[0].message, /Circular router or app mount detected/)
+        done()
+      })
+    })
+
+    it('should emit a warning when a mounted router references the parent app', function (done) {
+      var app = express()
+      var r = express.Router()
+
+      r.use('/back', app)
+      app.use('/r', r)
+
+      setImmediate(function () {
+        assert.strictEqual(warnings.length, 1)
+        assert.match(warnings[0].message, /Circular router or app mount detected/)
+        done()
+      })
+    })
+
+    it('should emit a warning when mounting a router that loops on itself', function (done) {
+      var app = express()
+      var loop = express.Router()
+
+      loop.use('/', loop)
+      app.use('/cycle', loop)
+
+      setImmediate(function () {
+        assert.strictEqual(warnings.length, 1)
+        assert.match(warnings[0].message, /Circular router or app mount detected/)
+        done()
+      })
+    })
+
+    it('should emit a warning when mounting routers with an indirect cycle', function (done) {
+      var app = express()
+      var r1 = express.Router()
+      var r2 = express.Router()
+
+      r1.use('/a', r2)
+      r2.use('/b', r1)
+      app.use('/cycle', r1)
+
+      setImmediate(function () {
+        assert.strictEqual(warnings.length, 1)
+        assert.match(warnings[0].message, /Circular router or app mount detected/)
+        done()
+      })
+    })
+
+    it('should not emit a warning for a shared router mounted on multiple paths', function (done) {
+      var app = express()
+      var parent = express.Router()
+      var shared = express.Router()
+
+      parent.use('/x', shared)
+      parent.use('/y', shared)
+      app.use('/one', parent)
+      app.use('/two', shared)
+
+      setImmediate(function () {
+        assert.strictEqual(warnings.length, 0)
+        done()
+      })
+    })
+  })
 })
