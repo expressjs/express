@@ -1,20 +1,11 @@
-# npm
-node_modules
-package-lock.json
-npm-shrinkwrap.json
-*.log
-*.gz
-
-# Yarn
-yarn-error.log
-yarn.lock
-
-# Coveralls
-.nyc_output
-coverage
-
-# Benchmarking
-benchmarks/graphs
-
-# ignore additional files using core.excludesFile
-# https://git-scm.com/docs/gitignore
+# Shared Workspace .gitignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.pnpm-store/
+.pytest_cache/
+.npm/
+.cache/
+.env
