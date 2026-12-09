@@ -118,6 +118,23 @@ describe('app', function(){
       })
     })
 
+    describe('when the view name ends with "."', function(){
+      it('should provide a helpful error instead of throwing', function(done){
+        var app = createApp();
+
+        app.set('views', path.join(__dirname, 'fixtures'))
+        app.set('view engine', 'ejs');
+
+        assert.doesNotThrow(function () {
+          app.render('index.', function (err) {
+            assert.ok(err)
+            assert.equal(err.message, 'Failed to lookup view "index." in views directory "' + path.join(__dirname, 'fixtures') + '"')
+            done();
+          });
+        });
+      })
+    })
+
     describe('when an error occurs', function(){
       it('should invoke the callback', function(done){
         var app = createApp();
