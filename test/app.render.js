@@ -4,6 +4,7 @@ var assert = require('node:assert')
 var ejs = require('ejs');
 var express = require('..');
 var path = require('node:path')
+var promisify = require('node:util').promisify
 var tmpl = require('./support/tmpl');
 
 describe('app', function(){
@@ -395,6 +396,113 @@ describe('app', function(){
     })
 
     describe('caching', function(){
+      it('should look up a cached name again when the views directory changes', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        app.enable('view cache')
+        app.locals.user = { name: 'tobi' }
+
+        app.set('views', path.join(__dirname, 'fixtures', 'default_layout'))
+        assert.strictEqual(await render('user.tmpl'), '<p>tobi</p>')
+
+        app.set('views', path.join(__dirname, 'fixtures', 'local_layout'))
+        assert.strictEqual(await render('user.tmpl'), '<span>tobi</span>')
+      })
+
+      it('should use the current default engine for a cached name', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        app.set('views', path.join(__dirname, 'fixtures'))
+        app.locals.user = { name: 'tobi' }
+        app.engine('html', function (file, options, done) { done(null, 'html') })
+
+        app.set('view engine', 'tmpl')
+        assert.strictEqual(await render('user', { cache: true }), '<p>tobi</p>')
+
+        app.set('view engine', 'html')
+        assert.strictEqual(await render('user', { cache: true }), 'html')
+      })
+
+      it('should use a replacement engine for cached views', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        app.enable('view cache')
+        app.set('views', path.join(__dirname, 'fixtures'))
+        app.locals.user = { name: 'tobi' }
+
+        assert.strictEqual(await render('user.tmpl'), '<p>tobi</p>')
+        app.engine('tmpl', function (file, options, done) { done(null, 'updated') })
+        assert.strictEqual(await render('user.tmpl'), 'updated')
+      })
+
+      it('should use the replacement View constructor for cached names', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        app.enable('view cache')
+        app.set('views', path.join(__dirname, 'fixtures'))
+        app.locals.user = { name: 'tobi' }
+
+        assert.strictEqual(await render('user.tmpl'), '<p>tobi</p>')
+        app.set('view', function View (name) {
+          this.path = name
+          this.render = function (options, done) { done(null, 'updated') }
+        })
+        assert.strictEqual(await render('user.tmpl'), 'updated')
+      })
+
+      it('should follow changes to inherited engines and default extensions', async function () {
+        var parent = createApp()
+        var child = express()
+        var render = promisify(child.render.bind(child))
+        parent.set('view engine', 'tmpl')
+        parent.engine('html', function (file, options, done) { done(null, 'html') })
+        parent.use('/child', child)
+        child.enable('view cache')
+        child.set('views', path.join(__dirname, 'fixtures'))
+        child.locals.user = { name: 'tobi' }
+
+        assert.strictEqual(await render('user'), '<p>tobi</p>')
+        parent.engine('tmpl', function (file, options, done) { done(null, 'updated') })
+        assert.strictEqual(await render('user'), 'updated')
+        parent.set('view engine', 'html')
+        assert.strictEqual(await render('user'), 'html')
+      })
+
+      it('should honor a reordered list of view directories', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        var views = [
+          path.join(__dirname, 'fixtures', 'default_layout'),
+          path.join(__dirname, 'fixtures', 'local_layout')
+        ]
+        app.enable('view cache')
+        app.locals.user = { name: 'tobi' }
+        app.set('views', views)
+        assert.strictEqual(await render('user.tmpl'), '<p>tobi</p>')
+        app.set('views', views.reverse())
+        assert.strictEqual(await render('user.tmpl'), '<span>tobi</span>')
+      })
+
+      it('should keep cached views when the configuration is unchanged', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        var views = path.join(__dirname, 'fixtures')
+        app.set('views', views)
+        app.enable('view cache')
+        app.locals.user = { name: 'tobi' }
+
+        await render('user.tmpl')
+        var cached = app.cache['user.tmpl']
+        app.engine('html', tmpl)
+        app.engine('html', function (file, options, done) { done(null, 'other') })
+        app.set('views', views)
+        app.engine('tmpl', tmpl)
+        app.set('title', 'Updated')
+        await render('user.tmpl')
+        assert.ok(cached)
+        assert.strictEqual(app.cache['user.tmpl'], cached)
+      })
+
       it('should not cache views whose lookup failed', function(done){
         var app = createApp();
 
