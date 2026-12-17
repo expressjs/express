@@ -50,6 +50,21 @@ describe('req', function(){
         .expect('yes', done)
       })
 
+      it('should return true when X-Forwarded-Proto is uppercase HTTPS and "trust proxy" is enabled', function(done){
+        var app = express();
+
+        app.enable('trust proxy');
+
+        app.get('/', function(req, res){
+          res.send(req.secure ? 'yes' : 'no');
+        });
+
+        request(app)
+        .get('/')
+        .set('X-Forwarded-Proto', 'HTTPS')
+        .expect('yes', done)
+      })
+
       it('should return false when initial proxy is http', function(done){
         var app = express();
 
