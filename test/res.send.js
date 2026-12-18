@@ -204,9 +204,9 @@ describe('res', function(){
       .expect(200, 'hey', done);
     })
 
-    it('should accept Uint8Array', function(done){
+    it('should accept Uint8Array', function (done) {
       var app = express();
-      app.use(function(req, res){
+      app.use(function (req, res) {
         const encodedHey = new TextEncoder().encode("hey");
         res.set("Content-Type", "text/plain").send(encodedHey);
       })
@@ -217,6 +217,45 @@ describe('res', function(){
         .expect(200, "hey", done);
     })
 
+    it('should send all bytes of a Uint16Array', function (done) {
+      var app = express();
+      app.use(function (req, res) {
+        var bytes = new TextEncoder().encode('heyo');
+        res.set('Content-Type', 'text/plain').send(new Uint16Array(bytes.buffer));
+      })
+
+      request(app)
+        .get('/')
+        .expect('Content-Length', '4')
+        .expect(200, 'heyo', done);
+    })
+
+    it('should send all bytes of a DataView', function (done) {
+      var app = express();
+      app.use(function (req, res) {
+        var bytes = new TextEncoder().encode('hey');
+        res.set('Content-Type', 'text/plain').send(new DataView(bytes.buffer));
+      })
+
+      request(app)
+        .get('/')
+        .expect('Content-Length', '3')
+        .expect(200, 'hey', done);
+    })
+
+    it('should send only the bytes of a typed array view', function (done) {
+      var app = express();
+      app.use(function (req, res) {
+        var view = new TextEncoder().encode('xheyx').subarray(1, 4);
+        res.set('Content-Type', 'text/plain').send(view);
+      })
+
+      request(app)
+        .get('/')
+        .expect('Content-Length', '3')
+        .expect(200, 'hey', done);
+    })
+
     it('should not override ETag', function (done) {
       var app = express()
 
@@ -225,9 +264,9 @@ describe('res', function(){
       })
 
       request(app)
-      .get('/')
-      .expect('ETag', '"foo"')
-      .expect(200, 'hey', done)
+        .get('/')
+        .expect('ETag', '"foo"')
+        .expect(200, 'hey', done)
     })
   })
 
