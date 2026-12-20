@@ -168,7 +168,12 @@ describe('res', function(){
         });
 
         app.use(function(err, req, res, next){
-          assert.strictEqual(err.code, 'ERR_HTTP_HEADERS_SENT')
+          try {
+            assert.strictEqual(err.code, 'ERR_HTTP_HEADERS_SENT')
+          } catch (e) {
+            return cb(e)
+          }
+
           cb()
         });
 
