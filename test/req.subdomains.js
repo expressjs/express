@@ -57,6 +57,32 @@ describe('req', function(){
         .set('Host', '[::ffff:127.0.0.1]')
         .expect(200, [], done);
       })
+
+      it('should work with IPv6 address that is not IPv4-mapped', function(done){
+        var app = express();
+
+        app.use(function(req, res){
+          res.send(req.subdomains);
+        });
+
+        request(app)
+        .get('/')
+        .set('Host', '[64:ff9b::192.0.2.33]')
+        .expect(200, [], done);
+      })
+
+      it('should not treat a host with an unclosed bracket as an IP address', function(done){
+        var app = express();
+
+        app.use(function(req, res){
+          res.send(req.subdomains);
+        });
+
+        request(app)
+        .get('/')
+        .set('Host', '[1.2.3.4x')
+        .expect(200, ['2', '[1'], done);
+      })
     })
 
     describe('otherwise', function(){
