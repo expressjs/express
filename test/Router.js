@@ -600,6 +600,88 @@ describe('Router', function(){
     });
   });
 
+  describe('rewriting req.url in mounted layer', function () {
+    it('should restore a req.url rewritten inside the layer', function (done) {
+      var router = new Router();
+      var req = { url: '/foo', method: 'GET' };
+
+      router.use('/foo', function (req, res, next) {
+        req.url = '/bar';
+        next();
+      });
+
+      router.handle(req, {}, function (err) {
+        if (err) return done(err);
+        assert.strictEqual(req.url, '/foo/bar');
+        done();
+      });
+    });
+
+    it('should restore a req.url rewritten inside the layer when a query string was present', function (done) {
+      var router = new Router();
+      var req = { url: '/foo?fizz=buzz', method: 'GET' };
+
+      router.use('/foo', function (req, res, next) {
+        req.url = '/bar';
+        next();
+      });
+
+      router.handle(req, {}, function (err) {
+        if (err) return done(err);
+        assert.strictEqual(req.url, '/foo/bar');
+        done();
+      });
+    });
+
+    it('should restore a req.url rewritten inside the layer when the request had a trailing slash', function (done) {
+      var router = new Router();
+      var req = { url: '/foo/', method: 'GET' };
+
+      router.use('/foo', function (req, res, next) {
+        req.url = '/bar';
+        next();
+      });
+
+      router.handle(req, {}, function (err) {
+        if (err) return done(err);
+        assert.strictEqual(req.url, '/foo/bar');
+        done();
+      });
+    });
+
+    it('should not add a slash when the layer only rewrites the query string', function (done) {
+      var router = new Router();
+      var req = { url: '/foo?fizz=buzz', method: 'GET' };
+
+      router.use('/foo', function (req, res, next) {
+        req.url = req.url.replace('fizz=buzz', 'fizz=bar');
+        next();
+      });
+
+      router.handle(req, {}, function (err) {
+        if (err) return done(err);
+        assert.strictEqual(req.url, '/foo?fizz=bar');
+        done();
+      });
+    });
+
+    it('should keep the trailing slash when the layer only adds a query string', function (done) {
+      var router = new Router();
+      var req = { url: '/foo/', method: 'GET' };
+
+      router.use('/foo', function (req, res, next) {
+        req.url += '?fizz=buzz';
+        next();
+      });
+
+      router.handle(req, {}, function (err) {
+        if (err) return done(err);
+        assert.strictEqual(req.url, '/foo/?fizz=buzz');
+        done();
+      });
+    });
+  });
+
   describe('parallel requests', function() {
     it('should not mix requests', function(done) {
       var req1 = { url: '/foo/50/bar', method: 'get' };
