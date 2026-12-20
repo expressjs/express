@@ -538,5 +538,61 @@ describe('app', function(){
       .get('/')
       .expect(200, 'saw GET / through /', done);
     })
+
+    it('should preserve path separator when req.url is rewritten in mounted router', function (done) {
+      var app = express();
+      var router = express.Router();
+      var cb = after(3, done);
+
+      router.get('/', function (req, res, next) {
+        req.url = '/index.html';
+        next();
+      });
+
+      app.use('/app', router);
+
+      app.use(function (req, res) {
+        res.send(req.url);
+      });
+
+      request(app)
+      .get('/app')
+      .expect(200, '/app/index.html', cb);
+
+      request(app)
+      .get('/app?a=1')
+      .expect(200, '/app/index.html', cb);
+
+      request(app)
+      .get('/app/')
+      .expect(200, '/app/index.html', cb);
+    })
+
+    it('should preserve query-only rewrites in mounted router', function (done) {
+      var app = express();
+      var router = express.Router();
+      var cb = after(2, done);
+
+      router.get('/', function (req, res, next) {
+        req.url = req.url.indexOf('fizz=buzz') !== -1
+          ? req.url.replace('fizz=buzz', 'fizz=bar')
+          : req.url + '?fizz=buzz';
+        next();
+      });
+
+      app.use('/app', router);
+
+      app.use(function (req, res) {
+        res.send(req.url);
+      });
+
+      request(app)
+      .get('/app?fizz=buzz')
+      .expect(200, '/app?fizz=bar', cb);
+
+      request(app)
+      .get('/app/')
+      .expect(200, '/app/?fizz=buzz', cb);
+    })
   })
 })
