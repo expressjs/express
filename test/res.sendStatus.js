@@ -2,6 +2,7 @@
 
 var express = require('..')
 var request = require('supertest')
+var utils = require('./support/utils')
 
 describe('res', function () {
   describe('.sendStatus(statusCode)', function () {
@@ -27,6 +28,48 @@ describe('res', function () {
       request(app)
       .get('/')
       .expect(599, '599', done);
+    })
+
+    it('should not generate an ETag for 204', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.sendStatus(204)
+      })
+
+      request(app)
+        .get('/')
+        .set('If-None-Match', 'W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(204, '', done)
+    })
+
+    it('should not generate an ETag for 205', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.sendStatus(205)
+      })
+
+      request(app)
+        .get('/')
+        .set('If-None-Match', 'W/"d-yL62EER5Ke7tFugRpssh46aJ7As"')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect('Content-Length', '0')
+        .expect(205, '', done)
+    })
+
+    it('should not generate an ETag for 304', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.sendStatus(304)
+      })
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(304, '', done)
     })
 
     it('should raise error for invalid status code', function (done) {
