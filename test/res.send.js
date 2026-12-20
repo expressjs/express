@@ -275,7 +275,44 @@ describe('res', function(){
       .expect(utils.shouldNotHaveHeader('Content-Type'))
       .expect(utils.shouldNotHaveHeader('Content-Length'))
       .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+      .expect(utils.shouldNotHaveHeader('ETag'))
       .expect(204, '', done);
+    })
+
+    it('should not invoke custom etag function', function (done) {
+      var app = express()
+      var called = false
+
+      app.set('etag', function () {
+        called = true
+        return '"custom"'
+      })
+
+      app.use(function (req, res) {
+        res.status(204).send('foo')
+      })
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(204, '', function (err) {
+          if (err) return done(err)
+          assert.strictEqual(called, false)
+          done()
+        })
+    })
+
+    it('should preserve manually set ETag', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.status(204).set('ETag', '"custom"').send('foo')
+      })
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
+        .expect(204, '', done)
     })
   })
 
@@ -290,6 +327,21 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect('Content-Length', '0')
+        .expect(205, '', done)
+    })
+
+    it('should preserve manually set ETag', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.status(205).set('ETag', '"custom"').send('foo')
+      })
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
         .expect('Content-Length', '0')
         .expect(205, '', done)
     })
@@ -308,7 +360,21 @@ describe('res', function(){
       .expect(utils.shouldNotHaveHeader('Content-Type'))
       .expect(utils.shouldNotHaveHeader('Content-Length'))
       .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+      .expect(utils.shouldNotHaveHeader('ETag'))
       .expect(304, '', done);
+    })
+
+    it('should preserve manually set ETag', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.status(304).set('ETag', '"custom"').send('foo')
+      })
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
+        .expect(304, '', done)
     })
   })
 
