@@ -42,6 +42,17 @@ describe('config', function () {
       it('should throw on bad value', function(){
         var app = express();
         assert.throws(app.set.bind(app, 'etag', 42), /unknown value/);
+        assert.strictEqual(app.get('etag'), 'weak');
+        assert.strictEqual(typeof app.get('etag fn'), 'function');
+      })
+
+      it('should not mutate setting when disabled and given a bad value', function () {
+        var app = express()
+        app.disable('etag')
+        assert.throws(app.set.bind(app, 'etag', 'invalid'), /unknown value/)
+        assert.strictEqual(app.get('etag'), false)
+        assert.strictEqual(app.enabled('etag'), false)
+        assert.strictEqual(app.get('etag fn'), undefined)
       })
 
       it('should set "etag fn"', function(){
@@ -52,12 +63,61 @@ describe('config', function () {
       })
     })
 
+    describe('"query parser"', function () {
+      it('should not mutate setting when given a bad value', function () {
+        var app = express()
+        app.disable('query parser')
+        assert.throws(app.set.bind(app, 'query parser', 'invalid'), /unknown value/)
+        assert.strictEqual(app.get('query parser'), false)
+        assert.strictEqual(app.enabled('query parser'), false)
+        assert.strictEqual(app.get('query parser fn'), undefined)
+      })
+    })
+
     describe('"trust proxy"', function(){
       it('should set "trust proxy fn"', function(){
         var app = express()
         var fn = function(){}
         app.set('trust proxy', fn)
         assert.equal(app.get('trust proxy fn'), fn)
+      })
+
+      it('should not mutate setting when given a bad value', function () {
+        var app = express()
+        var fn = function () { return true }
+        app.set('trust proxy', fn)
+        assert.throws(app.set.bind(app, 'trust proxy', 'not-an-ip'), /invalid IP address/)
+        assert.strictEqual(app.get('trust proxy'), fn)
+        assert.strictEqual(app.get('trust proxy fn'), fn)
+      })
+
+      it('should not shadow parent setting on mounted child when given a bad value', function () {
+        var app = express()
+        var blog = express()
+        var fn = function () { return false }
+
+        app.set('trust proxy', fn)
+        app.use(blog)
+
+        assert.throws(blog.set.bind(blog, 'trust proxy', 'not-an-ip'), /invalid IP address/)
+        assert.strictEqual(Object.prototype.hasOwnProperty.call(blog.settings, 'trust proxy'), false)
+        assert.strictEqual(blog.get('trust proxy'), fn)
+        assert.strictEqual(blog.get('trust proxy fn'), fn)
+      })
+
+      it('should keep default inheritance when unmounted child is given a bad value', function () {
+        var app = express()
+        var blog = express()
+        var fn = function () { return false }
+
+        assert.throws(blog.set.bind(blog, 'trust proxy', 'not-an-ip'), /invalid IP address/)
+        assert.strictEqual(blog.get('trust proxy'), false)
+
+        app.set('trust proxy', fn)
+        app.use(blog)
+
+        assert.strictEqual(blog.get('trust proxy'), fn)
+        assert.strictEqual(blog.get('trust proxy fn'), fn)
       })
     })
   })

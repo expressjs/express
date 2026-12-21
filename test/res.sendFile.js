@@ -1005,6 +1005,22 @@ describe('res', function(){
           .expect(403, done)
       })
     })
+
+    it('should keep ETag disabled after a failed app.set("etag")', function (done) {
+      var app = express()
+
+      app.disable('etag')
+      assert.throws(app.set.bind(app, 'etag', 'invalid'), /unknown value/)
+
+      app.use(function (req, res) {
+        res.sendFile(path.resolve(fixtures, 'name.txt'))
+      })
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(200, 'tobi', done)
+    })
   })
 })
 
