@@ -168,6 +168,54 @@ describe('res', function(){
         .end(done)
     })
 
+    it('should ignore null as third argument when options are passed', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.download('test/fixtures/.name', {
+          dotfiles: 'allow',
+          maxAge: '4h'
+        }, null)
+      })
+
+      request(app)
+        .get('/')
+        .expect(200)
+        .expect('Content-Disposition', 'attachment; filename=.name')
+        .expect('Cache-Control', 'public, max-age=14400')
+        .expect(utils.shouldHaveBody(Buffer.from('tobi')))
+        .end(done)
+    })
+
+    it('should allow null filename and null options', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.download('test/fixtures/user.html', null, null)
+      })
+
+      request(app)
+        .get('/')
+        .expect(200)
+        .expect('Content-Disposition', 'attachment; filename=user.html')
+        .expect('<p>{{user.name}}</p>', done)
+    })
+
+    it('should invoke callback when options are passed with null as third argument', function (done) {
+      var app = express()
+      var cb = after(2, done)
+
+      app.use(function (req, res) {
+        res.download('test/fixtures/user.html', {}, null, cb)
+      })
+
+      request(app)
+        .get('/')
+        .expect(200)
+        .expect('Content-Disposition', 'attachment; filename=user.html')
+        .expect('<p>{{user.name}}</p>', cb)
+    })
+
     describe('with "headers" option', function () {
       it('should set headers on response', function (done) {
         var app = express()
@@ -482,6 +530,44 @@ describe('res', function(){
         .get('/')
         .expect(utils.shouldNotHaveHeader('Content-Disposition'))
         .expect(200, 'failed', done)
+    })
+  })
+
+  describe('on empty path', function () {
+    it('should error when path is empty string', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.download('')
+      })
+
+      request(app)
+        .get('/')
+        .expect(500, /TypeError: path argument is required to res\.sendFile/, done)
+    })
+
+    it('should error when path is empty string with filename', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.download('', 'report.pdf')
+      })
+
+      request(app)
+        .get('/')
+        .expect(500, /TypeError: path argument is required to res\.sendFile/, done)
+    })
+
+    it('should error when path is empty string with root option', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.download('', { root: FIXTURES_PATH })
+      })
+
+      request(app)
+        .get('/')
+        .expect(500, /TypeError: path argument is required to res\.sendFile/, done)
     })
   })
 })
