@@ -112,11 +112,11 @@ app.post('/login', function (req, res, next) {
         // Store the user's primary key
         // in the session store to be retrieved,
         // or in this case the entire user object
-        req.session.user = user;
+        req.session.user = { name: user.name };
         req.session.success = 'Authenticated as ' + user.name
           + ' click to <a href="/logout">logout</a>. '
           + ' You may now access <a href="/restricted">/restricted</a>.';
-        res.redirect(req.get('Referrer') || '/');
+        res.redirect('/');
       });
     } else {
       req.session.error = 'Authentication failed, please check your '
