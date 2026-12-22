@@ -85,6 +85,22 @@ describe('req', function(){
       .expect(200, 'false', done);
     })
 
+    it('should return false when "If-Modified-Since" is older than "Last-Modified"', function(done) {
+      var app = express();
+      const now = Date.now()
+
+      app.disable('x-powered-by')
+      app.use(function(req, res) {
+        res.set('Last-Modified', new Date(now).toUTCString())
+        res.send(req.fresh);
+      });
+
+      request(app)
+        .get('/')
+        .set('If-Modified-Since', new Date(now - 1000).toUTCString())
+        .expect(200, 'false', done);
+    })
+
     it('should ignore "If-Modified-Since" when "If-None-Match" is present', function(done) {
       var app = express();
       const etag = '"FooBar"'
@@ -99,7 +115,7 @@ describe('req', function(){
 
       request(app)
         .get('/')
-        .set('If-Modified-Since', new Date(now - 1000).toUTCString)
+        .set('If-Modified-Since', new Date(now - 1000).toUTCString())
         .set('If-None-Match', etag)
         .expect(304, done);
     })
