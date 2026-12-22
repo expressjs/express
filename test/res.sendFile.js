@@ -449,6 +449,27 @@ describe('res', function(){
       .expect(200, 'to', done)
     })
 
+    it('should not mutate the options object', function (done) {
+      var options = { root: fixtures };
+
+      request(createApp('name.txt', options))
+      .get('/')
+      .expect(200, 'tobi', function (err) {
+        if (err) return done(err);
+        assert.deepStrictEqual(Object.keys(options), ['root']);
+        assert.strictEqual(options.etag, undefined);
+        done();
+      })
+    })
+
+    it('should accept a frozen options object', function (done) {
+      var options = Object.freeze({ root: fixtures });
+
+      request(createApp('name.txt', options))
+      .get('/')
+      .expect(200, 'tobi', done)
+    })
+
     describe('with "acceptRanges" option', function () {
       describe('when true', function () {
         it('should advertise byte range accepted', function (done) {
