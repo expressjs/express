@@ -84,7 +84,9 @@ app.get('/api/repos', function (req, res) {
 // example: http://localhost:3000/api/user/tobi/repos/?api-key=foo
 app.get('/api/user/:name/repos', function(req, res, next){
   var name = req.params.name;
-  var user = userRepos[name];
+  var user = Object.prototype.hasOwnProperty.call(userRepos, name)
+    ? userRepos[name]
+    : undefined;
 
   if (user) res.send(user);
   else next();
