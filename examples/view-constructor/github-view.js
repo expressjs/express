@@ -42,12 +42,23 @@ GithubView.prototype.render = function(options, fn){
     method: 'GET'
   };
 
-  https.request(opts, function(res) {
+  var called = false;
+  function callback(err, str) {
+    if (called) return;
+    called = true;
+    fn(err, str);
+  }
+
+  var req = https.request(opts, function(res) {
     var buf = '';
     res.setEncoding('utf8');
     res.on('data', function(str){ buf += str });
+    res.on('error', callback);
     res.on('end', function(){
-      self.engine(buf, options, fn);
+      self.engine(buf, options, callback);
     });
-  }).end();
+  });
+
+  req.on('error', callback);
+  req.end();
 };
