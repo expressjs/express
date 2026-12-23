@@ -34,6 +34,22 @@ describe('resource', function(){
     })
   })
 
+  describe('GET /users/length', function(){
+    it('should respond with error', function(done){
+      request(app)
+        .get('/users/length')
+        .expect(200, '{"error":"Cannot find user"}', done)
+    })
+  })
+
+  describe('GET /users/push', function(){
+    it('should respond with error', function(done){
+      request(app)
+        .get('/users/push')
+        .expect(200, '{"error":"Cannot find user"}', done)
+    })
+  })
+
   describe('GET /users/1..3', function(){
     it('should respond with users 1 through 3', function(done){
       request(app)
