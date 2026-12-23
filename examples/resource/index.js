@@ -43,7 +43,8 @@ var User = {
     res.send(users);
   },
   show: function(req, res){
-    res.send(users[req.params.id] || { error: 'Cannot find user' });
+    var id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : -1;
+    res.send(users[id] || { error: 'Cannot find user' });
   },
   destroy: function(req, res, id){
     var destroyed = id in users;
