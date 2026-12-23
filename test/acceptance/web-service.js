@@ -91,6 +91,18 @@ describe('web-service', function(){
         .get('/api/user/bob/repos?api-key=foo')
         .expect(404, done)
       })
+
+      it('should 404 with Object.prototype property names', function(done){
+        request(app)
+        .get('/api/user/toString/repos?api-key=foo')
+        .expect(404, function (err) {
+          if (err) return done(err);
+
+          request(app)
+          .get('/api/user/__proto__/repos?api-key=foo')
+          .expect(404, done)
+        })
+      })
     })
   })
 
