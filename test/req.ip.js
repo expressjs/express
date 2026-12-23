@@ -48,7 +48,7 @@ describe('req', function(){
 
           request(app)
             .get('/')
-            .set('X-Forwarded-For', '10.0.0.2, 10.0.0.3, 10.0.0.1', '10.0.0.4')
+            .set('X-Forwarded-For', '10.0.0.2, 10.0.0.3, 10.0.0.1')
             .expect('10.0.0.3', done)
         })
 
