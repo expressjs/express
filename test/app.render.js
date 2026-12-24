@@ -503,6 +503,171 @@ describe('app', function(){
         assert.strictEqual(app.cache['user.tmpl'], cached)
       })
 
+      it('should follow inherited engine changes when a sub-app uses a custom View', async function () {
+        var parent = createApp()
+        var child = express()
+        var render = promisify(child.render.bind(child))
+        parent.set('view engine', 'tmpl')
+        parent.engine('tmpl', function (file, options, done) { done(null, 'tmpl-v1') })
+        parent.engine('html', function (file, options, done) { done(null, 'html') })
+        parent.use('/child', child)
+        child.enable('view cache')
+        child.set('view', createCustomView())
+
+        assert.strictEqual(await render('user'), 'tmpl-v1')
+        var cached = child.cache.user
+        assert.strictEqual(await render('user'), 'tmpl-v1')
+        assert.strictEqual(child.cache.user, cached)
+
+        parent.engine('tmpl', function (file, options, done) { done(null, 'tmpl-v2') })
+        assert.strictEqual(await render('user'), 'tmpl-v2')
+        parent.set('view engine', 'html')
+        assert.strictEqual(await render('user'), 'html')
+      })
+
+      it('should follow inherited engines when a sub-app is mounted after rendering', async function () {
+        var parent = createApp()
+        var child = express()
+        var render = promisify(child.render.bind(child))
+        parent.engine('custom', function (file, options, done) { done(null, 'custom') })
+        child.enable('view cache')
+        child.set('view', createCustomView())
+
+        assert.strictEqual(await render('user.custom'), 'fallback')
+        parent.use('/child', child)
+        assert.strictEqual(await render('user.custom'), 'custom')
+      })
+
+      it('should treat subclasses of the built-in View as custom views', async function () {
+        var parent = createApp()
+        var child = express()
+        var render = promisify(child.render.bind(child))
+        var BuiltInView = child.get('view')
+        var created = 0
+
+        class CustomView extends BuiltInView {
+          constructor (name, options) {
+            super(name, options)
+            created++
+            var engine = this.engine
+            this.engine = function (file, opts, done) { engine(file, opts, done) }
+            this.path = path.basename(name) + '.' + options.defaultEngine
+          }
+
+          lookup (name) { return name }
+        }
+
+        parent.engine('html', function (file, options, done) { done(null, file) })
+        parent.set('view engine', 'tmpl')
+        parent.use('/child', child)
+        child.enable('view cache')
+        child.set('view', CustomView)
+
+        assert.strictEqual(await render('user.html'), 'user.html.tmpl')
+        assert.strictEqual(await render('user.html'), 'user.html.tmpl')
+        assert.strictEqual(created, 1)
+        parent.set('view engine', 'html')
+        assert.strictEqual(await render('user.html'), 'user.html.html')
+        assert.strictEqual(created, 2)
+
+        child.set('view engine', 'tmpl')
+        assert.strictEqual(await render('user.html'), 'user.html.tmpl')
+      })
+
+      it('should allow engines to be replaced without a cache', async function () {
+        for (var cache of [null, undefined]) {
+          var app = createApp()
+          app.set('views', path.join(__dirname, 'fixtures'))
+          app.disable('view cache')
+          app.cache = cache
+          app.engine('tmpl', function (file, options, done) { done(null, 'updated') })
+          app.set('view engine', 'tmpl')
+          assert.strictEqual(await promisify(app.render.bind(app))('user'), 'updated')
+          assert.strictEqual(app.cache, cache)
+        }
+      })
+
+      it('should refresh custom views when an engine is first registered', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        app.enable('view cache')
+        app.set('view', createCustomView())
+
+        assert.strictEqual(await render('foo.custom'), 'fallback')
+        app.engine('custom', function (file, options, done) { done(null, 'custom') })
+        assert.strictEqual(await render('foo.custom'), 'custom')
+      })
+
+      it('should drop a stale sub-app view when its new lookup fails', async function () {
+        var parent = createApp()
+        var child = express()
+        var render = promisify(child.render.bind(child))
+        parent.engine('html', function (file, options, done) { done(null, 'html') })
+        parent.set('view engine', 'tmpl')
+        parent.use('/child', child)
+        child.enable('view cache')
+        child.set('views', path.join(__dirname, 'fixtures', 'default_layout'))
+        child.locals.user = { name: 'tobi' }
+
+        assert.strictEqual(await render('user'), '<p>tobi</p>')
+        parent.set('view engine', 'html')
+        await assert.rejects(render('user'), /Failed to lookup view "user"/)
+        assert.strictEqual('user' in child.cache, false)
+      })
+
+      it('should keep views with an explicit extension when the default engine changes', async function () {
+        var parent = createApp()
+        var child = express()
+        parent.use('/child', child)
+        parent.engine('html', function (file, options, done) { done(null, 'html') })
+        parent.set('view engine', 'tmpl')
+
+        for (var app of [parent, child]) {
+          app.enable('view cache')
+          app.set('views', path.join(__dirname, 'fixtures'))
+          app.locals.user = { name: 'tobi' }
+          await promisify(app.render.bind(app))('user.tmpl')
+          await promisify(app.render.bind(app))('user')
+        }
+
+        var cached = [parent.cache['user.tmpl'], child.cache['user.tmpl']]
+        parent.set('view engine', 'html')
+
+        for (app of [parent, child]) {
+          assert.strictEqual(await promisify(app.render.bind(app))('user.tmpl'), '<p>tobi</p>')
+          assert.strictEqual(await promisify(app.render.bind(app))('user'), 'html')
+        }
+
+        assert.ok(cached[0] && cached[1])
+        assert.strictEqual(parent.cache['user.tmpl'], cached[0])
+        assert.strictEqual(child.cache['user.tmpl'], cached[1])
+      })
+
+      it('should clear app.cache in place', async function () {
+        var app = createApp()
+        var render = promisify(app.render.bind(app))
+        var cache = app.cache
+        app.enable('view cache')
+        app.engine('html', function (file, options, done) { done(null, 'html') })
+        app.locals.user = { name: 'tobi' }
+        app.set('views', path.join(__dirname, 'fixtures', 'default_layout'))
+        app.set('view engine', 'tmpl')
+
+        var changes = [
+          ['views', path.join(__dirname, 'fixtures')],
+          ['view engine', 'html'],
+          ['view', createCustomView()]
+        ]
+
+        for (var [setting, value] of changes) {
+          await render('user')
+          assert.deepStrictEqual(Object.keys(cache), ['user'])
+          app.set(setting, value)
+          assert.strictEqual(app.cache, cache)
+          assert.deepStrictEqual(Object.keys(cache), [])
+        }
+      })
+
       it('should not cache views whose lookup failed', function(done){
         var app = createApp();
 
@@ -685,4 +850,16 @@ function createApp() {
   app.engine('.tmpl', tmpl);
 
   return app;
+}
+
+function createCustomView () {
+  return function CustomView (name, options) {
+    var ext = path.extname(name) || '.' + options.defaultEngine
+    var engine = options.engines[ext]
+    this.path = name
+    this.render = function (opts, done) {
+      if (!engine) return done(null, 'fallback')
+      engine(name, opts, done)
+    }
+  }
 }
