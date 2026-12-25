@@ -1,5 +1,6 @@
 'use strict';
 
+const assert = require('node:assert');
 const express = require('..');
 const request = require('supertest');
 const utils = require('./support/utils');
@@ -58,6 +59,64 @@ describe('res', function () {
         .get('/')
         .expect('Location', 'http://google.com')
         .expect(303, done);
+    });
+
+    it('should preserve headers and body for valid custom redirect status', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.redirect(307, 'http://google.com');
+      });
+
+      request(app)
+        .get('/')
+        .set('Accept', 'text/html')
+        .expect('Location', 'http://google.com')
+        .expect('Vary', 'Accept')
+        .expect('Content-Type', 'text/html; charset=utf-8')
+        .expect(307, '<!DOCTYPE html><head><title>Temporary Redirect</title></head><body><p>Temporary Redirect. Redirecting to http://google.com</p></body>', done);
+    });
+
+    it('should not set redirect headers when status code is out of range', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.redirect(9999, 'http://google.com');
+      });
+
+      app.use(function (err, req, res, next) {
+        assert(err instanceof RangeError);
+        res.status(500).json({ error: err.message });
+      });
+
+      request(app)
+        .get('/')
+        .set('Accept', 'text/html')
+        .expect(utils.shouldNotHaveHeader('Location'))
+        .expect(utils.shouldNotHaveHeader('Vary'))
+        .expect('Content-Type', 'application/json; charset=utf-8')
+        .expect(500, { error: 'Invalid status code: 9999. Status code must be greater than 99 and less than 1000.' }, done);
+    });
+
+    it('should not set redirect headers when status code is not an integer', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.redirect(302.5, 'http://google.com');
+      });
+
+      app.use(function (err, req, res, next) {
+        assert(err instanceof TypeError);
+        res.status(500).json({ error: err.message });
+      });
+
+      request(app)
+        .get('/')
+        .set('Accept', 'text/html')
+        .expect(utils.shouldNotHaveHeader('Location'))
+        .expect(utils.shouldNotHaveHeader('Vary'))
+        .expect('Content-Type', 'application/json; charset=utf-8')
+        .expect(500, { error: 'Invalid status code: 302.5. Status code must be an integer.' }, done);
     });
   });
 
