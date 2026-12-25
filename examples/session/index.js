@@ -1,12 +1,5 @@
 'use strict'
 
-// install redis first:
-// https://redis.io/
-
-// then:
-// $ npm install redis
-// $ redis-server
-
 var express = require('../..');
 var session = require('express-session');
 
