@@ -687,6 +687,46 @@ describe('res', function(){
           .expect(utils.shouldNotHaveHeader('X-Foo'))
           .end(done)
       })
+
+      it('should next(err) for invalid header value', function (done) {
+        var app = express()
+
+        app.use(function (req, res) {
+          res.sendFile(path.resolve(fixtures, 'user.html'), {
+            headers: {
+              'X-Foo': '\u0100'
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).send(err.code)
+        })
+
+        request(app)
+          .get('/')
+          .expect(500, 'ERR_INVALID_CHAR', done)
+      })
+
+      it('should next(err) for invalid header name', function (done) {
+        var app = express()
+
+        app.use(function (req, res) {
+          res.sendFile(path.resolve(fixtures, 'user.html'), {
+            headers: {
+              'X Foo': 'Bar'
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).send(err.code)
+        })
+
+        request(app)
+          .get('/')
+          .expect(500, 'ERR_INVALID_HTTP_TOKEN', done)
+      })
     })
 
     describe('with "immutable" option', function () {
