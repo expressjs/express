@@ -244,6 +244,26 @@ describe('res', function(){
           .end(done)
       })
 
+      it('should next(err) for invalid header value', function (done) {
+        var app = express()
+
+        app.use(function (req, res) {
+          res.download('test/fixtures/user.html', {
+            headers: {
+              'X-Foo': undefined
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).send(err.code)
+        })
+
+        request(app)
+          .get('/')
+          .expect(500, 'ERR_HTTP_INVALID_HEADER_VALUE', done)
+      })
+
       describe('when headers contains Content-Disposition', function () {
         it('should be ignored', function (done) {
           var app = express()
