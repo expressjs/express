@@ -206,6 +206,7 @@ describe('res', function () {
         app.get('/', function (req, res) {
           res.format({
             json: function () {
+              // eslint-disable-next-line prefer-promise-reject-errors
               return Promise.reject();
             }
           });
@@ -282,6 +283,41 @@ describe('res', function () {
           .get('/')
           .set('Accept', 'text/plain')
           .expect(200, 'hey', done);
+      });
+
+      it('should read then property only once on returned thenables', function (done) {
+        const app = express();
+        let reads = 0;
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: function () {
+              return {
+                get then () {
+                  reads++;
+                  return function (_resolve, reject) {
+                    setImmediate(function () {
+                      reject(new Error('thenable boom'));
+                    });
+                  };
+                }
+              };
+            }
+          });
+        });
+
+        app.use(function (err, req, res, next) {
+          res.status(500).type('text').send('caught: ' + err.message);
+        });
+
+        request(app)
+          .get('/')
+          .set('Accept', 'application/json')
+          .expect(500, 'caught: thenable boom', function (err) {
+            if (err) return done(err);
+            assert.strictEqual(reads, 1);
+            done();
+          });
       });
     });
   });
