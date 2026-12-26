@@ -176,6 +176,149 @@ describe('res', function(){
 
       test(app)
     })
+
+    describe('promise support', function () {
+      it('should pass rejected promise from matched handler', function (done) {
+        var app = express()
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: async function () {
+              await Promise.resolve()
+              throw new Error('boom!')
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).type('text').send('caught: ' + err.message)
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'application/json')
+          .expect(500, 'caught: boom!', done)
+      })
+
+      it('should pass rejected promise without value', function (done) {
+        var app = express()
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: function () {
+              return Promise.reject()
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).type('text').send('caught: ' + err.message)
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'application/json')
+          .expect(500, 'caught: Rejected promise', done)
+      })
+
+      it('should pass rejected promise from default handler', function (done) {
+        var app = express()
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: function () {
+              res.send({ ok: true })
+            },
+            default: async function () {
+              await Promise.resolve()
+              throw new Error('default boom!')
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).type('text').send('caught: ' + err.message)
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'image/png')
+          .expect(500, 'caught: default boom!', done)
+      })
+
+      it('should support resolved async format handler', function (done) {
+        var app = express()
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: async function () {
+              await Promise.resolve()
+              res.send({ ok: true })
+            }
+          })
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'application/json')
+          .expect('Content-Type', 'application/json; charset=utf-8')
+          .expect(200, { ok: true }, done)
+      })
+
+      it('should remain chainable with async format handler', function (done) {
+        var app = express()
+
+        app.get('/', function (req, res) {
+          var ret = res.format({
+            text: async function () {
+              await Promise.resolve()
+              res.send('hey')
+            }
+          })
+          assert.strictEqual(ret, res)
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'text/plain')
+          .expect(200, 'hey', done)
+      })
+
+      it('should read then property only once on returned thenables', function (done) {
+        var app = express()
+        var reads = 0
+
+        app.get('/', function (req, res) {
+          res.format({
+            json: function () {
+              return {
+                get then() {
+                  reads++
+                  return function (_resolve, reject) {
+                    setImmediate(function () {
+                      reject(new Error('thenable boom'))
+                    })
+                  }
+                }
+              }
+            }
+          })
+        })
+
+        app.use(function (err, req, res, next) {
+          res.status(500).type('text').send('caught: ' + err.message)
+        })
+
+        request(app)
+          .get('/')
+          .set('Accept', 'application/json')
+          .expect(500, 'caught: thenable boom', function (err) {
+            if (err) return done(err)
+            assert.strictEqual(reads, 1)
+            done()
+          })
+      })
+    })
   })
 })
 
