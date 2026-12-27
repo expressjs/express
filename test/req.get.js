@@ -33,6 +33,35 @@ describe('req', function(){
       .expect('http://foobar.com', done);
     })
 
+    it('should return undefined for missing Object.prototype header names', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        assert.strictEqual(req.get('constructor'), undefined)
+        assert.strictEqual(req.get('Constructor'), undefined)
+        assert.strictEqual(req.get('__proto__'), undefined)
+        assert.strictEqual(req.header('constructor'), undefined)
+        res.end('ok')
+      })
+
+      request(app)
+      .get('/')
+      .expect(200, 'ok', done)
+    })
+
+    it('should return the value of an actual Constructor header', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.end(req.get('Constructor'))
+      })
+
+      request(app)
+      .get('/')
+      .set('Constructor', 'custom-value')
+      .expect('custom-value', done)
+    })
+
     it('should throw missing header name', function (done) {
       var app = express()
 
