@@ -1,6 +1,7 @@
 'use strict'
 
-var express = require('../')
+var assert = require('node:assert')
+  , express = require('../')
   , request = require('supertest');
 
 describe('res', function(){
@@ -110,6 +111,10 @@ describe('res', function(){
       })
     })
   })
+
+  describe('.contentType(str)', function(){
+    it('should be an alias of res.type()', function(){
+      assert.strictEqual(express.response.contentType, express.response.type);
+    })
+  })
 })
-
-
