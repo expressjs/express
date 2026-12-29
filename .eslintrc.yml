@@ -23,6 +23,17 @@ overrides:
           returns: return
     rules:
       jsdoc/check-tag-names: [error, { definedTags: [api] }]
+      jsdoc/require-jsdoc:
+        - error
+        - enableFixer: false
+          require: { FunctionDeclaration: false }
+          # top-level functions and getters, not callbacks or inner helpers
+          contexts:
+            - Program > FunctionDeclaration
+            - Program > ExpressionStatement > AssignmentExpression[right.type=/FunctionExpression$/]
+            - Program > ExpressionStatement > AssignmentExpression[right.right.type=/FunctionExpression$/]
+            - Program > VariableDeclaration[declarations.0.init.type=/FunctionExpression$/]
+            - Program > ExpressionStatement > CallExpression[callee.name="defineGetter"]
       jsdoc/require-param: error
       jsdoc/require-param-name: error
       jsdoc/require-param-type: error
