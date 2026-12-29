@@ -1,12 +1,12 @@
-'use strict'
+'use strict';
 
-var express = require('..');
-var request = require('supertest');
+const express = require('..');
+const request = require('supertest');
 
-describe('res', function(){
-  describe('.get(field)', function(){
+describe('res', function () {
+  describe('.get(field)', function () {
     it('should get the response header field', function (done) {
-      var app = express();
+      const app = express();
 
       app.use(function (req, res) {
         res.setHeader('Content-Type', 'text/x-foo');
@@ -14,8 +14,8 @@ describe('res', function(){
       });
 
       request(app)
-      .get('/')
-      .expect(200, 'text/x-foo', done);
-    })
-  })
-})
+        .get('/')
+        .expect(200, 'text/x-foo', done);
+    });
+  });
+});

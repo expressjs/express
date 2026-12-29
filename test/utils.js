@@ -1,35 +1,35 @@
-'use strict'
+'use strict';
 
-var assert = require('node:assert');
+const assert = require('node:assert');
 const { Buffer } = require('node:buffer');
-var utils = require('../lib/utils');
+const utils = require('../lib/utils');
 
-describe('utils.etag(body, encoding)', function(){
-  it('should support strings', function(){
+describe('utils.etag(body, encoding)', function () {
+  it('should support strings', function () {
     assert.strictEqual(utils.etag('express!'),
-      '"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"')
-  })
+      '"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"');
+  });
 
-  it('should support utf8 strings', function(){
+  it('should support utf8 strings', function () {
     assert.strictEqual(utils.etag('express❤', 'utf8'),
-      '"a-JBiXf7GyzxwcrxY4hVXUwa7tmks"')
-  })
+      '"a-JBiXf7GyzxwcrxY4hVXUwa7tmks"');
+  });
 
-  it('should support buffer', function(){
+  it('should support buffer', function () {
     assert.strictEqual(utils.etag(Buffer.from('express!')),
-      '"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"')
-  })
+      '"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"');
+  });
 
-  it('should support empty string', function(){
+  it('should support empty string', function () {
     assert.strictEqual(utils.etag(''),
-      '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"')
-  })
-})
+      '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"');
+  });
+});
 
 describe('utils.normalizeType acceptParams method', () => {
   it('should handle a type with a malformed parameter and break the loop in acceptParams', () => {
     const result = utils.normalizeType('text/plain;invalid');
-    assert.deepEqual(result,{
+    assert.deepEqual(result, {
       value: 'text/plain',
       quality: 1,
       params: {} // No parameters are added since "invalid" has no "="
@@ -67,27 +67,27 @@ describe('utils.setCharset(type, charset)', function () {
   });
 });
 
-describe('utils.wetag(body, encoding)', function(){
-  it('should support strings', function(){
+describe('utils.wetag(body, encoding)', function () {
+  it('should support strings', function () {
     assert.strictEqual(utils.wetag('express!'),
-      'W/"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"')
-  })
+      'W/"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"');
+  });
 
-  it('should support utf8 strings', function(){
+  it('should support utf8 strings', function () {
     assert.strictEqual(utils.wetag('express❤', 'utf8'),
-      'W/"a-JBiXf7GyzxwcrxY4hVXUwa7tmks"')
-  })
+      'W/"a-JBiXf7GyzxwcrxY4hVXUwa7tmks"');
+  });
 
-  it('should support buffer', function(){
+  it('should support buffer', function () {
     assert.strictEqual(utils.wetag(Buffer.from('express!')),
-      'W/"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"')
-  })
+      'W/"8-O2uVAFaQ1rZvlKLT14RnuvjPIdg"');
+  });
 
-  it('should support empty string', function(){
+  it('should support empty string', function () {
     assert.strictEqual(utils.wetag(''),
-      'W/"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"')
-  })
-})
+      'W/"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"');
+  });
+});
 
 describe('utils.compileETag()', function () {
   it('should return generateETag for true', function () {
@@ -100,8 +100,8 @@ describe('utils.compileETag()', function () {
   });
 
   it('should return generateETag for string values "strong" and "weak"', function () {
-    assert.strictEqual(utils.compileETag('strong')("express"), utils.etag("express"));
-    assert.strictEqual(utils.compileETag('weak')("express"), utils.wetag("express"));
+    assert.strictEqual(utils.compileETag('strong')('express'), utils.etag('express'));
+    assert.strictEqual(utils.compileETag('weak')('express'), utils.wetag('express'));
   });
 
   it('should throw for unknown string values', function () {

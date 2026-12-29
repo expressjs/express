@@ -1,28 +1,28 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../../');
-var path = require('node:path');
+const express = require('../../');
+const path = require('node:path');
 
-var app = module.exports = express();
+const app = module.exports = express();
 
 // path to where the files are stored on disk
-var FILES_DIR = path.join(__dirname, 'files')
+const FILES_DIR = path.join(__dirname, 'files');
 
-app.get('/', function(req, res){
+app.get('/', function (req, res) {
   res.send('<ul>' +
     '<li>Download <a href="/files/notes/groceries.txt">notes/groceries.txt</a>.</li>' +
     '<li>Download <a href="/files/amazing.txt">amazing.txt</a>.</li>' +
     '<li>Download <a href="/files/missing.txt">missing.txt</a>.</li>' +
     '<li>Download <a href="/files/CCTV大赛上海分赛区.txt">CCTV大赛上海分赛区.txt</a>.</li>' +
-    '</ul>')
+    '</ul>');
 });
 
-// /files/* is accessed via req.params[0]
-// but here we name it :file
+// the *file wildcard is accessed via req.params.file
+// as an array of path segments
 app.get('/files/*file', function (req, res, next) {
   res.download(req.params.file.join('/'), { root: FILES_DIR }, function (err) {
     if (!err) return; // file sent
@@ -34,7 +34,7 @@ app.get('/files/*file', function (req, res, next) {
 });
 
 /* istanbul ignore next */
-if (!module.parent) {
+if (require.main === module) {
   app.listen(3000);
   console.log('Express started on port 3000');
 }
