@@ -1,19 +1,19 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var escapeHtml = require('escape-html')
-var express = require('../../lib/express');
+const escapeHtml = require('escape-html');
+const express = require('../../lib/express');
 
-var verbose = process.env.NODE_ENV !== 'test'
+const verbose = process.env.NODE_ENV !== 'test';
 
-var app = module.exports = express();
+const app = module.exports = express();
 
-app.map = function(a, route){
+app.map = function (a, route) {
   route = route || '';
-  for (var key in a) {
+  for (const key in a) {
     switch (typeof a[key]) {
       // { '/path': { ... }}
       case 'object':
@@ -28,27 +28,27 @@ app.map = function(a, route){
   }
 };
 
-var users = {
-  list: function(req, res){
+const users = {
+  list: function (req, res) {
     res.send('user list');
   },
 
-  get: function(req, res){
-    res.send('user ' +  escapeHtml(req.params.uid))
+  get: function (req, res) {
+    res.send('user ' + escapeHtml(req.params.uid));
   },
 
-  delete: function(req, res){
+  delete: function (req, res) {
     res.send('delete users');
   }
 };
 
-var pets = {
-  list: function(req, res){
-    res.send('user ' + escapeHtml(req.params.uid) + '\'s pets')
+const pets = {
+  list: function (req, res) {
+    res.send('user ' + escapeHtml(req.params.uid) + '\'s pets');
   },
 
-  delete: function(req, res){
-    res.send('delete ' + escapeHtml(req.params.uid) + '\'s pet ' + escapeHtml(req.params.pid))
+  delete: function (req, res) {
+    res.send('delete ' + escapeHtml(req.params.uid) + '\'s pet ' + escapeHtml(req.params.pid));
   }
 };
 

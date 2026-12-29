@@ -1,13 +1,13 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../..');
-var logger = require('morgan');
-var path = require('node:path');
-var app = express();
+const express = require('../..');
+const logger = require('morgan');
+const path = require('node:path');
+const app = express();
 
 // log requests
 app.use(logger('dev'));

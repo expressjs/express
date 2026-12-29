@@ -1,4 +1,4 @@
-'use strict'
+'use strict';
 
 // install redis first:
 // https://redis.io/
@@ -11,12 +11,12 @@
  * Module dependencies.
  */
 
-var express = require('../..');
-var path = require('node:path');
-var redis = require('redis');
+const express = require('../..');
+const path = require('node:path');
+const redis = require('redis');
 
-var db = redis.createClient();
-var app = express();
+const db = redis.createClient();
+const app = express();
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -24,7 +24,7 @@ app.use(express.static(path.join(__dirname, 'public')));
  * Redis Initialization
  */
 
-async function initializeRedis() {
+async function initializeRedis () {
   try {
     // connect to Redis
 
@@ -48,7 +48,7 @@ async function initializeRedis() {
  */
 
 app.get('/search/{:query}', function (req, res, next) {
-  var query = req.params.query || '';
+  const query = req.params.query || '';
   db.sMembers(query)
     .then((vals) => res.send(vals))
     .catch((err) => {

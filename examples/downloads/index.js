@@ -1,24 +1,24 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../../');
-var path = require('node:path');
+const express = require('../../');
+const path = require('node:path');
 
-var app = module.exports = express();
+const app = module.exports = express();
 
 // path to where the files are stored on disk
-var FILES_DIR = path.join(__dirname, 'files')
+const FILES_DIR = path.join(__dirname, 'files');
 
-app.get('/', function(req, res){
+app.get('/', function (req, res) {
   res.send('<ul>' +
     '<li>Download <a href="/files/notes/groceries.txt">notes/groceries.txt</a>.</li>' +
     '<li>Download <a href="/files/amazing.txt">amazing.txt</a>.</li>' +
     '<li>Download <a href="/files/missing.txt">missing.txt</a>.</li>' +
     '<li>Download <a href="/files/CCTV大赛上海分赛区.txt">CCTV大赛上海分赛区.txt</a>.</li>' +
-    '</ul>')
+    '</ul>');
 });
 
 // the *file wildcard is accessed via req.params.file

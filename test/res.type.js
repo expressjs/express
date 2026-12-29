@@ -1,120 +1,120 @@
-'use strict'
+'use strict';
 
-var assert = require('node:assert')
-  , express = require('../')
-  , request = require('supertest');
+const assert = require('node:assert');
+const express = require('../');
+const request = require('supertest');
 
-describe('res', function(){
-  describe('.type(str)', function(){
-    it('should set the Content-Type based on a filename', function(done){
-      var app = express();
+describe('res', function () {
+  describe('.type(str)', function () {
+    it('should set the Content-Type based on a filename', function (done) {
+      const app = express();
 
-      app.use(function(req, res){
+      app.use(function (req, res) {
         res.type('foo.js').end('var name = "tj";');
       });
 
       request(app)
-      .get('/')
-      .expect('Content-Type', 'text/javascript; charset=utf-8')
-      .end(done)
-    })
+        .get('/')
+        .expect('Content-Type', 'text/javascript; charset=utf-8')
+        .end(done);
+    });
 
-    it('should default to application/octet-stream', function(done){
-      var app = express();
+    it('should default to application/octet-stream', function (done) {
+      const app = express();
 
-      app.use(function(req, res){
+      app.use(function (req, res) {
         res.type('rawr').end('var name = "tj";');
       });
 
       request(app)
-      .get('/')
-      .expect('Content-Type', 'application/octet-stream', done);
-    })
+        .get('/')
+        .expect('Content-Type', 'application/octet-stream', done);
+    });
 
-    it('should set the Content-Type with type/subtype', function(done){
-      var app = express();
+    it('should set the Content-Type with type/subtype', function (done) {
+      const app = express();
 
-      app.use(function(req, res){
+      app.use(function (req, res) {
         res.type('application/vnd.amazon.ebook')
           .end('var name = "tj";');
       });
 
       request(app)
-      .get('/')
-      .expect('Content-Type', 'application/vnd.amazon.ebook', done);
-    })
+        .get('/')
+        .expect('Content-Type', 'application/vnd.amazon.ebook', done);
+    });
 
-    describe('edge cases', function(){
-      it('should handle empty string gracefully', function(done){
-        var app = express();
+    describe('edge cases', function () {
+      it('should handle empty string gracefully', function (done) {
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.type('').end('test');
         });
 
         request(app)
-        .get('/')
-        .expect('Content-Type', 'application/octet-stream')
-        .end(done);
-      })
+          .get('/')
+          .expect('Content-Type', 'application/octet-stream')
+          .end(done);
+      });
 
-      it('should handle file extension with dots', function(done){
-        var app = express();
+      it('should handle file extension with dots', function (done) {
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.type('.json').end('{"test": true}');
         });
 
         request(app)
-        .get('/')
-        .expect('Content-Type', 'application/json; charset=utf-8')
-        .end(done);
-      })
+          .get('/')
+          .expect('Content-Type', 'application/json; charset=utf-8')
+          .end(done);
+      });
 
-      it('should handle multiple file extensions', function(done){
-        var app = express();
+      it('should handle multiple file extensions', function (done) {
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.type('file.tar.gz').end('compressed');
         });
 
         request(app)
-        .get('/')
-        .expect('Content-Type', 'application/gzip')
-        .end(done);
-      })
+          .get('/')
+          .expect('Content-Type', 'application/gzip')
+          .end(done);
+      });
 
-      it('should handle uppercase extensions', function(done){
-        var app = express();
+      it('should handle uppercase extensions', function (done) {
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.type('FILE.JSON').end('{"test": true}');
         });
 
         request(app)
-        .get('/')
-        .expect('Content-Type', 'application/json; charset=utf-8')
-        .end(done);
-      })
+          .get('/')
+          .expect('Content-Type', 'application/json; charset=utf-8')
+          .end(done);
+      });
 
-      it('should handle extension with special characters', function(done){
-        var app = express();
+      it('should handle extension with special characters', function (done) {
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.type('file@test.json').end('{"test": true}');
         });
 
         request(app)
-        .get('/')
-        .expect('Content-Type', 'application/json; charset=utf-8')
-        .end(done);
-      })
-    })
-  })
+          .get('/')
+          .expect('Content-Type', 'application/json; charset=utf-8')
+          .end(done);
+      });
+    });
+  });
 
-  describe('.contentType(str)', function(){
-    it('should be an alias of res.type()', function(){
+  describe('.contentType(str)', function () {
+    it('should be an alias of res.type()', function () {
       assert.strictEqual(express.response.contentType, express.response.type);
-    })
-  })
-})
+    });
+  });
+});
