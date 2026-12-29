@@ -62,8 +62,10 @@ describe('route-separation', function () {
     it('should edit a user', function (done) {
       request(app)
       .put('/user/0/edit')
+      .set('Referrer', 'http://example.com/')
       .set('Content-Type', 'application/x-www-form-urlencoded')
       .send({ user: { name: 'TJ', email: 'tj-invalid@vision-media.ca' } })
+      .expect('Location', '/users')
       .expect(302, function (err) {
         if (err) return done(err)
         request(app)

@@ -108,6 +108,7 @@ describe('auth', function(){
     it('should succeed with proper credentials', function(done){
       request(app)
       .post('/login')
+      .set('Referrer', 'http://example.com/')
       .type('urlencoded')
       .send('username=tj&password=foobar')
       .expect('Location', '/')

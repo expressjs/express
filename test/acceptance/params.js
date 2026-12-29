@@ -26,6 +26,14 @@ describe('params', function(){
     })
   })
 
+  describe('GET /user/length', function(){
+    it('should fail to find user', function(done){
+      request(app)
+      .get('/user/length')
+      .expect(404, /failed to find user/, done)
+    })
+  })
+
   describe('GET /users/0-2', function(){
     it('should respond with three users', function(done){
       request(app)
