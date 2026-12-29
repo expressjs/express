@@ -271,6 +271,21 @@ describe('res', function () {
           .expect('Set-Cookie', 'user=s%3Aj%3A%7B%22name%22%3A%22tobi%22%7D.K20xcwmDS%2BPb1rsD95o5Jm5SqWs1KteqdnynnB7jkTE; Path=/')
           .expect(200, done);
       });
+
+      it('should set a signed cookie', function (done) {
+        const app = express();
+
+        app.use(cookieParser('foo bar baz'));
+
+        app.use(function (req, res) {
+          res.cookie('name', 'tobi', { signed: true }).end();
+        });
+
+        request(app)
+          .get('/')
+          .expect('Set-Cookie', 'name=s%3Atobi.xJjV2iZ6EI7C8E5kzwbfA9PVLl1ZR07UTnuTgQQ4EnQ; Path=/')
+          .expect(200, done);
+      });
     });
 
     describe('signed without secret', function () {
@@ -286,23 +301,6 @@ describe('res', function () {
         request(app)
           .get('/')
           .expect(500, /secret\S+ required for signed cookies/, done);
-      });
-    });
-
-    describe('.signedCookie(name, string)', function () {
-      it('should set a signed cookie', function (done) {
-        const app = express();
-
-        app.use(cookieParser('foo bar baz'));
-
-        app.use(function (req, res) {
-          res.cookie('name', 'tobi', { signed: true }).end();
-        });
-
-        request(app)
-          .get('/')
-          .expect('Set-Cookie', 'name=s%3Atobi.xJjV2iZ6EI7C8E5kzwbfA9PVLl1ZR07UTnuTgQQ4EnQ; Path=/')
-          .expect(200, done);
       });
     });
   });
