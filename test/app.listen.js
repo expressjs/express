@@ -2,6 +2,7 @@
 
 var express = require('../')
 var assert = require('node:assert')
+var http = require('node:http')
 
 describe('app.listen()', function(){
   it('should wrap with an HTTP server', function(done){
@@ -17,10 +18,56 @@ describe('app.listen()', function(){
 
     var server1 = app1.listen(0, function (err) {
       assert(!err)
-      app2.listen(server1.address().port, function (err) {
-        assert(err.code === 'EADDRINUSE')
-        server1.close()
+      var server2 = app2.listen(server1.address().port, function (err) {
+        var listeningListeners = server2.listenerCount('listening')
+
+        server1.close(function (closeErr) {
+          assert.ifError(closeErr)
+          assert.strictEqual(err.code, 'EADDRINUSE')
+          assert.strictEqual(listeningListeners, http.createServer().listenerCount('listening'))
+          done()
+        })
+      })
+    })
+  })
+  it('should remove the listen error handler after a successful start', function (done) {
+    var app = express()
+
+    var server = app.listen(0, function () {
+      var errorListeners = server.listenerCount('error')
+      server.close(function (err) {
+        assert.ifError(err)
+        assert.strictEqual(errorListeners, 0)
         done()
+      })
+    })
+  })
+  it('should not retain the listen error handler when listening again fails', function (done) {
+    var app = express()
+
+    var server = app.listen(0, '127.0.0.1', function (err) {
+      if (err) return done(err)
+
+      server.close(function (err) {
+        if (err) return done(err)
+
+        var blocker = app.listen(0, '127.0.0.1', function (err) {
+          if (err) return done(err)
+
+          // Inspect remaining listeners before any stale one-off listener runs.
+          server.prependOnceListener('error', function (err) {
+            var errorListeners = server.listenerCount('error')
+
+            blocker.close(function (closeErr) {
+              assert.ifError(closeErr)
+              assert.strictEqual(err.code, 'EADDRINUSE')
+              assert.strictEqual(errorListeners, 0)
+              done()
+            })
+          })
+
+          server.listen(blocker.address().port, '127.0.0.1')
+        })
       })
     })
   })
