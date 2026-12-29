@@ -27,6 +27,7 @@ Before you use them in an application, read the [security checklist](https://exp
 - [session](./session) - User sessions
 - [ssl](./ssl) - Serving an app over HTTPS
 - [static-files](./static-files) - Serving static files
+- [typescript](./typescript) - Using Express with TypeScript
 - [vhost](./vhost) - Working with virtual hosts
 - [view-constructor](./view-constructor) - Rendering views dynamically
 - [view-locals](./view-locals) - Saving data in request object between middleware calls
