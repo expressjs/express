@@ -16,7 +16,7 @@ module.exports = GithubView;
 
 /**
  * Custom view that fetches and renders
- * remove github templates. You could
+ * remote github templates. You could
  * render templates from a database etc.
  */
 

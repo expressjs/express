@@ -40,8 +40,8 @@ function andRestrictToSelf(req, res, next) {
     next();
   } else {
     // You may want to implement specific exceptions
-    // such as UnauthorizedError or similar so that you
-    // can handle these can be special-cased in an error handler
+    // such as UnauthorizedError or similar so that these
+    // can be special-cased in an error handler
     // (view ./examples/error-pages for this)
     next(new Error('Unauthorized'));
   }

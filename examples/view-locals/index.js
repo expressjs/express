@@ -122,7 +122,7 @@ app.use(function(req, res, next){
 
 */
 
-// or suppose you have some /admin
+// or suppose you have some /api
 // "global" local variables:
 
 /*

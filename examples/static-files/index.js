@@ -22,7 +22,7 @@ app.use(logger('dev'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // if you wanted to "prefix" you may use
-// the mounting feature of Connect, for example
+// the mounting feature of Express, for example
 // "GET /static/js/app.js" instead of "GET /js/app.js".
 // The mount-path "/static" is simply removed before
 // passing control to the express.static() middleware,

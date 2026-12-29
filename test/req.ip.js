@@ -103,7 +103,7 @@ describe('req', function(){
 })
 
 /**
- * Get the local client address depending on AF_NET of server
+ * Get the local client address depending on address family of server
  */
 
 function getExpectedClientAddress(server) {
