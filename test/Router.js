@@ -1,24 +1,24 @@
-'use strict'
+'use strict';
 
-var after = require('after');
-var express = require('../')
-  , Router = express.Router
-  , methods = require('../lib/utils').methods
-  , assert = require('node:assert');
+const after = require('after');
+const express = require('../');
+const Router = express.Router;
+const methods = require('../lib/utils').methods;
+const assert = require('node:assert');
 
 describe('Router', function () {
   it('should return a function with router methods', function () {
-    var router = new Router();
-    assert(typeof router === 'function')
+    const router = new Router();
+    assert(typeof router === 'function');
 
-    assert(typeof router.get === 'function')
-    assert(typeof router.handle === 'function')
-    assert(typeof router.use === 'function')
+    assert(typeof router.get === 'function');
+    assert(typeof router.handle === 'function');
+    assert(typeof router.use === 'function');
   });
 
   it('should support .use of other routers', function (done) {
-    var router = new Router();
-    var another = new Router();
+    const router = new Router();
+    const another = new Router();
 
     another.get('/bar', function (req, res) {
       res.end();
@@ -29,11 +29,11 @@ describe('Router', function () {
   });
 
   it('should support dynamic routes', function (done) {
-    var router = new Router();
-    var another = new Router();
+    const router = new Router();
+    const another = new Router();
 
     another.get('/:bar', function (req, res) {
-      assert.strictEqual(req.params.bar, 'route')
+      assert.strictEqual(req.params.bar, 'route');
       res.end();
     });
     router.use('/:foo', another);
@@ -42,60 +42,60 @@ describe('Router', function () {
   });
 
   it('should handle blank URL', function (done) {
-    var router = new Router();
+    const router = new Router();
 
     router.use(function (req, res) {
-      throw new Error('should not be called')
+      throw new Error('should not be called');
     });
 
     router.handle({ url: '', method: 'GET' }, {}, done);
   });
 
   it('should handle missing URL', function (done) {
-    var router = new Router()
+    const router = new Router();
 
     router.use(function (req, res) {
-      throw new Error('should not be called')
-    })
+      throw new Error('should not be called');
+    });
 
-    router.handle({ method: 'GET' }, {}, done)
-  })
+    router.handle({ method: 'GET' }, {}, done);
+  });
 
   it('handle missing method', function (done) {
-    var all = false
-    var router = new Router()
-    var route = router.route('/foo')
-    var use = false
+    let all = false;
+    const router = new Router();
+    const route = router.route('/foo');
+    let use = false;
 
-    route.post(function (req, res, next) { next(new Error('should not run')) })
+    route.post(function (req, res, next) { next(new Error('should not run')); });
     route.all(function (req, res, next) {
-      all = true
-      next()
-    })
-    route.get(function (req, res, next) { next(new Error('should not run')) })
+      all = true;
+      next();
+    });
+    route.get(function (req, res, next) { next(new Error('should not run')); });
 
-    router.get('/foo', function (req, res, next) { next(new Error('should not run')) })
+    router.get('/foo', function (req, res, next) { next(new Error('should not run')); });
     router.use(function (req, res, next) {
-      use = true
-      next()
-    })
+      use = true;
+      next();
+    });
 
     router.handle({ url: '/foo' }, {}, function (err) {
-      if (err) return done(err)
-      assert.ok(all)
-      assert.ok(use)
-      done()
-    })
-  })
+      if (err) return done(err);
+      assert.ok(all);
+      assert.ok(use);
+      done();
+    });
+  });
 
   it('should not stack overflow with many registered routes', function (done) {
-    this.timeout(5000) // long-running test
+    this.timeout(5000); // long-running test
 
-    var handler = function (req, res) { res.end(new Error('wrong handler')) };
-    var router = new Router();
+    const handler = function (req, res) { res.end(new Error('wrong handler')); };
+    const router = new Router();
 
-    for (var i = 0; i < 6000; i++) {
-      router.get('/thing' + i, handler)
+    for (let i = 0; i < 6000; i++) {
+      router.get('/thing' + i, handler);
     }
 
     router.get('/', function (req, res) {
@@ -106,108 +106,108 @@ describe('Router', function () {
   });
 
   it('should not stack overflow with a large sync route stack', function (done) {
-    this.timeout(5000) // long-running test
+    this.timeout(5000); // long-running test
 
-    var router = new Router()
+    const router = new Router();
 
     router.get('/foo', function (req, res, next) {
-      req.counter = 0
-      next()
-    })
+      req.counter = 0;
+      next();
+    });
 
-    for (var i = 0; i < 6000; i++) {
+    for (let i = 0; i < 6000; i++) {
       router.get('/foo', function (req, res, next) {
-        req.counter++
-        next()
-      })
+        req.counter++;
+        next();
+      });
     }
 
     router.get('/foo', function (req, res) {
-      assert.strictEqual(req.counter, 6000)
-      res.end()
-    })
+      assert.strictEqual(req.counter, 6000);
+      res.end();
+    });
 
     router.handle({ url: '/foo', method: 'GET' }, { end: done }, function (err) {
       assert(!err, err);
     });
-  })
+  });
 
   it('should not stack overflow with a large sync middleware stack', function (done) {
-    this.timeout(5000) // long-running test
+    this.timeout(5000); // long-running test
 
-    var router = new Router()
+    const router = new Router();
 
     router.use(function (req, res, next) {
-      req.counter = 0
-      next()
-    })
+      req.counter = 0;
+      next();
+    });
 
-    for (var i = 0; i < 6000; i++) {
+    for (let i = 0; i < 6000; i++) {
       router.use(function (req, res, next) {
-        req.counter++
-        next()
-      })
+        req.counter++;
+        next();
+      });
     }
 
     router.use(function (req, res) {
-      assert.strictEqual(req.counter, 6000)
-      res.end()
-    })
+      assert.strictEqual(req.counter, 6000);
+      res.end();
+    });
 
     router.handle({ url: '/', method: 'GET' }, { end: done }, function (err) {
       assert(!err, err);
-    })
-  })
+    });
+  });
 
   describe('.handle', function () {
     it('should dispatch', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.route('/foo').get(function (req, res) {
         res.send('foo');
       });
 
-      var res = {
+      const res = {
         send: function (val) {
-          assert.strictEqual(val, 'foo')
+          assert.strictEqual(val, 'foo');
           done();
         }
-      }
+      };
       router.handle({ url: '/foo', method: 'GET' }, res, function () { });
-    })
-  })
+    });
+  });
 
   describe('.multiple callbacks', function () {
     it('should throw if a callback is null', function () {
       assert.throws(function () {
-        var router = new Router();
+        const router = new Router();
         router.route('/foo').all(null);
-      })
-    })
+      });
+    });
 
     it('should throw if a callback is undefined', function () {
       assert.throws(function () {
-        var router = new Router();
+        const router = new Router();
         router.route('/foo').all(undefined);
-      })
-    })
+      });
+    });
 
     it('should throw if a callback is not a function', function () {
       assert.throws(function () {
-        var router = new Router();
+        const router = new Router();
         router.route('/foo').all('not a function');
-      })
-    })
+      });
+    });
 
     it('should not throw if all callbacks are functions', function () {
-      var router = new Router();
+      const router = new Router();
       router.route('/foo').all(function () { }).all(function () { });
-    })
-  })
+    });
+  });
 
   describe('error', function () {
     it('should skip non error middleware', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.get('/foo', function (req, res, next) {
         next(new Error('foo'));
@@ -230,7 +230,7 @@ describe('Router', function () {
     });
 
     it('should handle throwing inside routes with params', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.get('/foo/:id', function () {
         throw new Error('foo');
@@ -249,7 +249,7 @@ describe('Router', function () {
     });
 
     it('should handle throwing in handler after async param', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.param('user', function (req, res, next, val) {
         process.nextTick(function () {
@@ -271,13 +271,13 @@ describe('Router', function () {
     });
 
     it('should handle throwing inside error handlers', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.use(function (req, res, next) {
         throw new Error('boom!');
       });
 
-      router.use(function (err, req, res, next) {
+      router.use(function (_err, req, res, next) {
         throw new Error('oops');
       });
 
@@ -288,12 +288,12 @@ describe('Router', function () {
 
       router.handle({ url: '/', method: 'GET' }, {}, done);
     });
-  })
+  });
 
   describe('FQDN', function () {
     it('should not obscure FQDNs', function (done) {
-      var request = { hit: 0, url: 'http://example.com/foo', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: 'http://example.com/foo', method: 'GET' };
+      const router = new Router();
 
       router.use(function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -309,8 +309,8 @@ describe('Router', function () {
     });
 
     it('should ignore FQDN in search', function (done) {
-      var request = { hit: 0, url: '/proxy?url=http://example.com/blog/post/1', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: '/proxy?url=http://example.com/blog/post/1', method: 'GET' };
+      const router = new Router();
 
       router.use('/proxy', function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -326,8 +326,8 @@ describe('Router', function () {
     });
 
     it('should ignore FQDN in path', function (done) {
-      var request = { hit: 0, url: '/proxy/http://example.com/blog/post/1', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: '/proxy/http://example.com/blog/post/1', method: 'GET' };
+      const router = new Router();
 
       router.use('/proxy', function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -343,8 +343,8 @@ describe('Router', function () {
     });
 
     it('should adjust FQDN req.url', function (done) {
-      var request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
+      const router = new Router();
 
       router.use('/blog', function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -360,8 +360,8 @@ describe('Router', function () {
     });
 
     it('should adjust FQDN req.url with multiple handlers', function (done) {
-      var request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
+      const router = new Router();
 
       router.use(function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -383,8 +383,8 @@ describe('Router', function () {
     });
 
     it('should adjust FQDN req.url with multiple routed handlers', function (done) {
-      var request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
-      var router = new Router();
+      const request = { hit: 0, url: 'http://example.com/blog/post/1', method: 'GET' };
+      const router = new Router();
 
       router.use('/blog', function (req, res, next) {
         assert.equal(req.hit++, 0);
@@ -410,80 +410,80 @@ describe('Router', function () {
         done();
       });
     });
-  })
+  });
 
   describe('.all', function () {
     it('should support using .all to capture all http verbs', function (done) {
-      var router = new Router();
+      const router = new Router();
 
-      var count = 0;
+      let count = 0;
       router.all('/foo', function () { count++; });
 
-      var url = '/foo?bar=baz';
+      const url = '/foo?bar=baz';
 
-      methods.forEach(function testMethod(method) {
-        router.handle({ url: url, method: method }, {}, function () { });
+      methods.forEach(function testMethod (method) {
+        router.handle({ url, method }, {}, function () { });
       });
 
       assert.equal(count, methods.length);
       done();
-    })
-  })
+    });
+  });
 
   describe('.use', function () {
     it('should require middleware', function () {
-      var router = new Router()
-      assert.throws(function () { router.use('/') }, /argument handler is required/)
-    })
+      const router = new Router();
+      assert.throws(function () { router.use('/'); }, /argument handler is required/);
+    });
 
     it('should reject string as middleware', function () {
-      var router = new Router()
-      assert.throws(function () { router.use('/', 'foo') }, /argument handler must be a function/)
-    })
+      const router = new Router();
+      assert.throws(function () { router.use('/', 'foo'); }, /argument handler must be a function/);
+    });
 
     it('should reject number as middleware', function () {
-      var router = new Router()
-      assert.throws(function () { router.use('/', 42) }, /argument handler must be a function/)
-    })
+      const router = new Router();
+      assert.throws(function () { router.use('/', 42); }, /argument handler must be a function/);
+    });
 
     it('should reject null as middleware', function () {
-      var router = new Router()
-      assert.throws(function () { router.use('/', null) }, /argument handler must be a function/)
-    })
+      const router = new Router();
+      assert.throws(function () { router.use('/', null); }, /argument handler must be a function/);
+    });
 
     it('should reject Date as middleware', function () {
-      var router = new Router()
-      assert.throws(function () { router.use('/', new Date()) }, /argument handler must be a function/)
-    })
+      const router = new Router();
+      assert.throws(function () { router.use('/', new Date()); }, /argument handler must be a function/);
+    });
 
     it('should be called for any URL', function (done) {
-      var cb = after(4, done)
-      var router = new Router()
+      const cb = after(4, done);
+      const router = new Router();
 
-      function no() {
-        throw new Error('should not be called')
+      function no () {
+        throw new Error('should not be called');
       }
 
       router.use(function (req, res) {
-        res.end()
-      })
+        res.end();
+      });
 
-      router.handle({ url: '/', method: 'GET' }, { end: cb }, no)
-      router.handle({ url: '/foo', method: 'GET' }, { end: cb }, no)
-      router.handle({ url: 'foo', method: 'GET' }, { end: cb }, no)
-      router.handle({ url: '*', method: 'GET' }, { end: cb }, no)
-    })
+      router.handle({ url: '/', method: 'GET' }, { end: cb }, no);
+      router.handle({ url: '/foo', method: 'GET' }, { end: cb }, no);
+      router.handle({ url: 'foo', method: 'GET' }, { end: cb }, no);
+      router.handle({ url: '*', method: 'GET' }, { end: cb }, no);
+    });
 
     it('should accept array of middleware', function (done) {
-      var count = 0;
-      var router = new Router();
+      let count = 0;
+      const router = new Router();
 
-      function fn1(req, res, next) {
+      function fn1 (req, res, next) {
         assert.equal(++count, 1);
         next();
       }
 
-      function fn2(req, res, next) {
+      function fn2 (req, res, next) {
         assert.equal(++count, 2);
         next();
       }
@@ -494,22 +494,22 @@ describe('Router', function () {
       });
 
       router.handle({ url: '/foo', method: 'GET' }, {}, function () { });
-    })
-  })
+    });
+  });
 
   describe('.param', function () {
     it('should require function', function () {
-      var router = new Router();
+      const router = new Router();
       assert.throws(router.param.bind(router, 'id'), /argument fn is required/);
     });
 
     it('should reject non-function', function () {
-      var router = new Router();
+      const router = new Router();
       assert.throws(router.param.bind(router, 'id', 42), /argument fn must be a function/);
     });
 
     it('should call param function when routing VERBS', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.param('id', function (req, res, next, id) {
         assert.equal(id, '123');
@@ -525,7 +525,7 @@ describe('Router', function () {
     });
 
     it('should call param function when routing middleware', function (done) {
-      var router = new Router();
+      const router = new Router();
 
       router.param('id', function (req, res, next, id) {
         assert.equal(id, '123');
@@ -542,10 +542,10 @@ describe('Router', function () {
     });
 
     it('should only call once per request', function (done) {
-      var count = 0;
-      var req = { url: '/foo/bob/bar', method: 'get' };
-      var router = new Router();
-      var sub = new Router();
+      let count = 0;
+      const req = { url: '/foo/bob/bar', method: 'get' };
+      const router = new Router();
+      const sub = new Router();
 
       sub.get('/bar', function (req, res, next) {
         next();
@@ -569,10 +569,10 @@ describe('Router', function () {
     });
 
     it('should call when values differ', function (done) {
-      var count = 0;
-      var req = { url: '/foo/bob/bar', method: 'get' };
-      var router = new Router();
-      var sub = new Router();
+      let count = 0;
+      const req = { url: '/foo/bob/bar', method: 'get' };
+      const router = new Router();
+      const sub = new Router();
 
       sub.get('/bar', function (req, res, next) {
         next();
@@ -598,12 +598,11 @@ describe('Router', function () {
 
   describe('parallel requests', function () {
     it('should not mix requests', function (done) {
-      var req1 = { url: '/foo/50/bar', method: 'get' };
-      var req2 = { url: '/foo/10/bar', method: 'get' };
-      var router = new Router();
-      var sub = new Router();
-      var cb = after(2, done)
-
+      const req1 = { url: '/foo/50/bar', method: 'get' };
+      const req2 = { url: '/foo/10/bar', method: 'get' };
+      const router = new Router();
+      const sub = new Router();
+      const cb = after(2, done);
 
       sub.get('/bar', function (req, res, next) {
         next();
@@ -622,15 +621,15 @@ describe('Router', function () {
         assert.ifError(err);
         assert.equal(req1.ms, 50);
         assert.equal(req1.originalUrl, '/foo/50/bar');
-        cb()
+        cb();
       });
 
       router.handle(req2, {}, function (err) {
         assert.ifError(err);
         assert.equal(req2.ms, 10);
         assert.equal(req2.originalUrl, '/foo/10/bar');
-        cb()
+        cb();
       });
     });
   });
-})
+});
