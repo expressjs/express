@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 'lts/*'
 
@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -69,6 +69,10 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Use Mocha 11 on Node versions Mocha 12 does not support
+        if: ${{ matrix.node-version == 18 || matrix.node-version == 19 || matrix.node-version == 21 }}
+        run: npm install --no-save mocha@11
 
       - name: Output Node and NPM versions
         run: |

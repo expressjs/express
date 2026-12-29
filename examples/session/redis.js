@@ -1,18 +1,29 @@
-'use strict'
+'use strict';
+
+// install redis first:
+// https://redis.io/
+
+// then:
+// $ npm install redis
+// $ redis-server
 
 /**
  * Module dependencies.
  */
 
-var express = require('../..');
-var logger = require('morgan');
-var session = require('express-session');
+const express = require('../..');
+const logger = require('morgan');
+const session = require('express-session');
 
-// pass the express to the connect redis module
-// allowing it to inherit from session.Store
-var RedisStore = require('connect-redis')(session);
+const RedisStore = require('connect-redis').RedisStore;
+const redis = require('redis');
 
-var app = express();
+// create the redis client used by the session store
+const redisClient = redis.createClient();
+redisClient.on('error', console.error);
+redisClient.connect();
+
+const app = express();
 
 app.use(logger('dev'));
 
@@ -21,11 +32,11 @@ app.use(session({
   resave: false, // don't save session if unmodified
   saveUninitialized: false, // don't create session until something stored
   secret: 'keyboard cat',
-  store: new RedisStore
+  store: new RedisStore({ client: redisClient })
 }));
 
-app.get('/', function(req, res){
-  var body = '';
+app.get('/', function (req, res) {
+  let body = '';
   if (req.session.views) {
     ++req.session.views;
   } else {
