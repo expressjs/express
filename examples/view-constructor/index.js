@@ -1,25 +1,25 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var escapeHtml = require('escape-html');
-var express = require('../../');
-var GithubView = require('./github-view');
-var md = require('marked').parse;
+const escapeHtml = require('escape-html');
+const express = require('../../');
+const GithubView = require('./github-view');
+const md = require('marked').parse;
 
-var app = module.exports = express();
+const app = module.exports = express();
 
 // register .md as an engine in express view system
-app.engine('md', function(str, options, fn){
+app.engine('md', function (str, options, fn) {
   try {
-    var html = md(str);
-    html = html.replace(/\{([^{}]+)\}/g, function(_, name){
+    let html = md(str);
+    html = html.replace(/\{([^{}]+)\}/g, function (_, name) {
       return escapeHtml(options[name] || '');
     });
     fn(null, html);
-  } catch(err) {
+  } catch (err) {
     fn(err);
   }
 });
@@ -30,14 +30,14 @@ app.set('views', 'expressjs/express');
 // register a new view constructor
 app.set('view', GithubView);
 
-app.get('/', function(req, res){
+app.get('/', function (req, res) {
   // rendering a view relative to the repo.
   // app.locals, res.locals, and locals passed
   // work like they normally would
   res.render('examples/markdown/views/index.md', { title: 'Example' });
 });
 
-app.get('/Readme.md', function(req, res){
+app.get('/Readme.md', function (req, res) {
   // rendering a view from https://github.com/expressjs/express/blob/master/Readme.md
   res.render('Readme.md');
 });

@@ -1,53 +1,55 @@
-'use strict'
+'use strict';
 
-var express = require('../')
-  , request = require('supertest')
-  , assert = require('node:assert')
-  , url = require('node:url');
+/* eslint-disable n/no-deprecated-api -- these tests need the parsing rules of url.parse() */
 
-describe('res', function(){
-  describe('.location(url)', function(){
-    it('should set the header', function(done){
-      var app = express();
+const express = require('../');
+const request = require('supertest');
+const assert = require('node:assert');
+const url = require('node:url');
 
-      app.use(function(req, res){
+describe('res', function () {
+  describe('.location(url)', function () {
+    it('should set the header', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
         res.location('http://google.com/').end();
       });
 
       request(app)
-      .get('/')
-      .expect('Location', 'http://google.com/')
-      .expect(200, done)
-    })
+        .get('/')
+        .expect('Location', 'http://google.com/')
+        .expect(200, done);
+    });
 
-    it('should preserve trailing slashes when not present', function(done){
-      var app = express();
+    it('should preserve trailing slashes when not present', function (done) {
+      const app = express();
 
-      app.use(function(req, res){
+      app.use(function (req, res) {
         res.location('http://google.com').end();
       });
 
       request(app)
-      .get('/')
-      .expect('Location', 'http://google.com')
-      .expect(200, done)
-    })
+        .get('/')
+        .expect('Location', 'http://google.com')
+        .expect(200, done);
+    });
 
     it('should encode "url"', function (done) {
-      var app = express()
+      const app = express();
 
       app.use(function (req, res) {
-        res.location('https://google.com?q=\u2603 §10').end()
-      })
+        res.location('https://google.com?q=\u2603 §10').end();
+      });
 
       request(app)
-      .get('/')
-      .expect('Location', 'https://google.com?q=%E2%98%83%20%C2%A710')
-      .expect(200, done)
-    })
+        .get('/')
+        .expect('Location', 'https://google.com?q=%E2%98%83%20%C2%A710')
+        .expect(200, done);
+    });
 
     it('should encode data uri', function (done) {
-      var app = express()
+      const app = express();
       app.use(function (req, res) {
         res.location('data:text/javascript,export default () => { }').end();
       });
@@ -55,11 +57,11 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect('Location', 'data:text/javascript,export%20default%20()%20=%3E%20%7B%20%7D')
-        .expect(200, done)
-    })
+        .expect(200, done);
+    });
 
     it('should consistently handle non-string input: boolean', function (done) {
-      var app = express()
+      const app = express();
       app.use(function (req, res) {
         res.location(true).end();
       });
@@ -67,11 +69,11 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect('Location', 'true')
-        .expect(200, done)
+        .expect(200, done);
     });
 
     it('should consistently handle non-string inputs: object', function (done) {
-      var app = express()
+      const app = express();
       app.use(function (req, res) {
         res.location({}).end();
       });
@@ -79,11 +81,11 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect('Location', '[object%20Object]')
-        .expect(200, done)
+        .expect(200, done);
     });
 
     it('should consistently handle non-string inputs: array', function (done) {
-      var app = express()
+      const app = express();
       app.use(function (req, res) {
         res.location([]).end();
       });
@@ -91,11 +93,11 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect('Location', '')
-        .expect(200, done)
+        .expect(200, done);
     });
 
     it('should consistently handle empty string input', function (done) {
-      var app = express()
+      const app = express();
       app.use(function (req, res) {
         res.location('').end();
       });
@@ -103,15 +105,14 @@ describe('res', function(){
       request(app)
         .get('/')
         .expect('Location', '')
-        .expect(200, done)
+        .expect(200, done);
     });
-
 
     if (typeof URL !== 'undefined') {
       it('should accept an instance of URL', function (done) {
-        var app = express();
+        const app = express();
 
-        app.use(function(req, res){
+        app.use(function (req, res) {
           res.location(new URL('http://google.com/')).end();
         });
 
@@ -121,13 +122,13 @@ describe('res', function(){
           .expect(200, done);
       });
     }
-  })
+  });
 
-  describe('location header encoding', function() {
+  describe('location header encoding', function () {
     function createRedirectServerForDomain (domain) {
-      var app = express();
+      const app = express();
       app.use(function (req, res) {
-        var host = url.parse(req.query.q, false, true).host;
+        const host = url.parse(req.query.q, false, true).host;
         // This is here to show a basic check one might do which
         // would pass but then the location header would still be bad
         if (host !== domain) {
@@ -149,20 +150,20 @@ describe('res', function(){
         .expect('Location', expected)
         .end(function (err, res) {
           if (err) {
-            console.log('headers:', res.headers)
+            console.log('headers:', res.headers);
             console.error('error', res.error, err);
             return done(err, res);
           }
 
           // Parse the hosts from the input URL and the Location header
-          var inputHost = url.parse(inputUrl, false, true).host;
-          var locationHost = url.parse(res.headers['location'], false, true).host;
+          const inputHost = url.parse(inputUrl, false, true).host;
+          const locationHost = url.parse(res.headers['location'], false, true).host;
 
           assert.strictEqual(locationHost, expectedHost);
 
           // Assert that the hosts are the same
           if (inputHost !== locationHost) {
-            return done(new Error('Hosts do not match: ' + inputHost + " !== " +  locationHost));
+            return done(new Error('Hosts do not match: ' + inputHost + ' !== ' + locationHost));
           }
 
           return done(null, res);
@@ -170,7 +171,7 @@ describe('res', function(){
     }
 
     it('should not touch already-encoded sequences in "url"', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'https://google.com?q=%A710',
@@ -181,7 +182,7 @@ describe('res', function(){
     });
 
     it('should consistently handle relative urls', function (done) {
-      var app = createRedirectServerForDomain(null);
+      const app = createRedirectServerForDomain(null);
       testRequestedRedirect(
         app,
         '/foo/bar',
@@ -192,7 +193,7 @@ describe('res', function(){
     });
 
     it('should not encode urls in such a way that they can bypass redirect allow lists', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'http://google.com\\@apple.com',
@@ -203,7 +204,7 @@ describe('res', function(){
     });
 
     it('should not be case sensitive', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'HTTP://google.com\\@apple.com',
@@ -214,7 +215,7 @@ describe('res', function(){
     });
 
     it('should work with https', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'https://google.com\\@apple.com',
@@ -225,7 +226,7 @@ describe('res', function(){
     });
 
     it('should correctly encode schemaless paths', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         '//google.com\\@apple.com/',
@@ -236,7 +237,7 @@ describe('res', function(){
     });
 
     it('should keep backslashes in the path', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'https://google.com/foo\\bar\\baz',
@@ -247,7 +248,7 @@ describe('res', function(){
     });
 
     it('should escape header splitting for old node versions', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'http://google.com\\@apple.com/%0d%0afoo:%20bar',
@@ -258,7 +259,7 @@ describe('res', function(){
     });
 
     it('should encode unicode correctly', function (done) {
-      var app = createRedirectServerForDomain(null);
+      const app = createRedirectServerForDomain(null);
       testRequestedRedirect(
         app,
         '/%e2%98%83',
@@ -269,7 +270,7 @@ describe('res', function(){
     });
 
     it('should encode unicode correctly even with a bad host', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'http://google.com\\@apple.com/%e2%98%83',
@@ -280,7 +281,7 @@ describe('res', function(){
     });
 
     it('should work correctly despite using deprecated url.parse', function (done) {
-      var app = createRedirectServerForDomain('google.com');
+      const app = createRedirectServerForDomain('google.com');
       testRequestedRedirect(
         app,
         'https://google.com\'.bb.com/1.html',
@@ -291,7 +292,7 @@ describe('res', function(){
     });
 
     it('should encode file uri path', function (done) {
-      var app = createRedirectServerForDomain('');
+      const app = createRedirectServerForDomain('');
       testRequestedRedirect(
         app,
         'file:///etc\\passwd',
@@ -301,4 +302,4 @@ describe('res', function(){
       );
     });
   });
-})
+});

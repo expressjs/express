@@ -1,18 +1,18 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../..');
-var path = require('node:path');
-var app = express();
-var logger = require('morgan');
-var cookieParser = require('cookie-parser');
-var methodOverride = require('method-override');
-var site = require('./site');
-var post = require('./post');
-var user = require('./user');
+const express = require('../..');
+const path = require('node:path');
+const app = express();
+const logger = require('morgan');
+const cookieParser = require('cookie-parser');
+const methodOverride = require('method-override');
+const site = require('./site');
+const post = require('./post');
+const user = require('./user');
 
 module.exports = app;
 
@@ -28,7 +28,7 @@ if (require.main === module) {
 
 app.use(methodOverride('_method'));
 app.use(cookieParser());
-app.use(express.urlencoded({ extended: true }))
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // General
