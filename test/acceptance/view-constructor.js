@@ -1,37 +1,34 @@
 'use strict'
 
 var app = require('../../examples/view-constructor')
+var express = require('../..')
+var http = require('node:http')
 var https = require('node:https')
-var PassThrough = require('node:stream').PassThrough
 var request = require('supertest')
 
 describe('view-constructor', function () {
   var httpsRequest = https.request
+  var github
+  var server
 
-  afterEach(function () {
-    https.request = httpsRequest
+  // send the requests for GitHub to a local server
+  beforeEach(function (done) {
+    github = express()
+    server = github.listen(0, done)
+    https.request = function (opts, callback) {
+      return http.request({ port: server.address().port, path: opts.path }, callback)
+    }
   })
 
-  // replace the request to GitHub, so the tests do not need network access
-  function stubRequest(respond) {
-    https.request = function (opts, callback) {
-      var req = new PassThrough()
-      process.nextTick(respond, req, callback)
-      return req
-    }
-  }
-
-  function stubResponse(statusCode, body) {
-    stubRequest(function (req, callback) {
-      var res = new PassThrough()
-      res.statusCode = statusCode
-      callback(res)
-      res.end(body)
-    })
-  }
+  afterEach(function (done) {
+    https.request = httpsRequest
+    server.close(done)
+  })
 
   it('should render the remote template', function (done) {
-    stubResponse(200, '# {title}')
+    github.get('/expressjs/express/master/examples/markdown/views/index.md', function (req, res) {
+      res.send('# {title}')
+    })
 
     request(app)
       .get('/')
@@ -39,20 +36,18 @@ describe('view-constructor', function () {
   })
 
   it('should respond with an error when the template is missing', function (done) {
-    stubResponse(404, '404: Not Found')
-
     request(app)
       .get('/')
       .expect(500, /Failed to fetch/, done)
   })
 
   it('should respond with an error when the request fails', function (done) {
-    stubRequest(function (req) {
-      req.emit('error', new Error('network down'))
+    github.use(function (req) {
+      req.socket.destroy()
     })
 
     request(app)
       .get('/')
-      .expect(500, /network down/, done)
+      .expect(500, /socket hang up/, done)
   })
 })
