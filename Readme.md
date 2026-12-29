@@ -12,7 +12,6 @@
 - [Installation](#installation)
 - [Features](#features)
 - [Docs \& Community](#docs--community)
-- [Quick Start](#quick-start)
 - [Philosophy](#philosophy)
 - [Examples](#examples)
 - [Contributing](#contributing)
@@ -76,7 +75,6 @@ for more information.
   * HTTP helpers (redirection, caching, etc)
   * View system supporting 14+ template engines
   * Content negotiation
-  * Executable for generating applications quickly
 
 ## Docs & Community
 
@@ -85,36 +83,6 @@ for more information.
   * [GitHub Discussions](https://github.com/expressjs/discussions) for discussion on the development and usage of Express
 
 **PROTIP** Be sure to read the [migration guide to v5](https://expressjs.com/en/guide/migrating-5)
-
-## Quick Start
-
-  The quickest way to get started with express is to utilize the executable [`express(1)`](https://github.com/expressjs/generator) to generate an application as shown below:
-
-  Install the executable. The executable's major version will match Express's:
-
-```bash
-npm install -g express-generator@4
-```
-
-  Create the app:
-
-```bash
-express myapp && cd myapp
-```
-
-  Install dependencies:
-
-```bash
-npm install
-```
-
-  Start the server:
-
-```bash
-npm start
-```
-
-  View the website at: http://localhost:3000
 
 ## Philosophy
 
