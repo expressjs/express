@@ -1,3 +1,9 @@
+# Unreleased Changes
+
+## ⚠️ Deprecations
+
+* Deprecate `res.jsonp()`. Use `res.json()` instead, and enable CORS if the response is requested from another origin
+
 5.3.0
 =====
 
