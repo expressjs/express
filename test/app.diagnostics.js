@@ -5,8 +5,10 @@ var dc = require('node:diagnostics_channel');
 var express = require('..');
 var request = require('supertest');
 
-// tracingChannel is not available in every supported Node.js version
-var describeTracing = dc.tracingChannel ? describe : describe.skip;
+// tracingChannel is not available in every supported Node.js version, and on
+// Node.js 19 only the first test that subscribes receives events
+var isNode19 = process.versions.node.split('.')[0] === '19';
+var describeTracing = dc.tracingChannel && !isNode19 ? describe : describe.skip;
 
 describeTracing('app diagnostics channel', function () {
   var channel;
