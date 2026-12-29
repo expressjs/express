@@ -16,7 +16,7 @@ describe('web-service', function(){
       it('should respond with 401 unauthorized', function(done){
         request(app)
         .get('/api/users?api-key=rawr')
-        .expect(401, done);
+        .expect(401, { error: 'invalid api key' }, done);
       })
     })
 
@@ -90,6 +90,24 @@ describe('web-service', function(){
         request(app)
         .get('/api/user/bob/repos?api-key=foo')
         .expect(404, done)
+      })
+
+      it('should not send the message of unexpected errors', function(done){
+        request(app)
+        .get('/api/user/%E0/repos?api-key=foo')
+        .expect(400, { error: 'Bad Request' }, done)
+      })
+
+      it('should 404 with Object.prototype property names', function(done){
+        request(app)
+        .get('/api/user/toString/repos?api-key=foo')
+        .expect(404, function (err) {
+          if (err) return done(err);
+
+          request(app)
+          .get('/api/user/__proto__/repos?api-key=foo')
+          .expect(404, done)
+        })
       })
     })
   })

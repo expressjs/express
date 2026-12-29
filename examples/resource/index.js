@@ -43,7 +43,7 @@ var User = {
     res.send(users);
   },
   show: function(req, res){
-    res.send(users[req.params.id] || { error: 'Cannot find user' });
+    res.send(users[Number.parseInt(req.params.id, 10)] || { error: 'Cannot find user' });
   },
   destroy: function(req, res, id){
     var destroyed = id in users;

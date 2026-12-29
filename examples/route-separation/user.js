@@ -13,7 +13,7 @@ exports.list = function(req, res){
 
 exports.load = function(req, res, next){
   var id = req.params.id;
-  req.user = users[id];
+  req.user = users[Number.parseInt(id, 10)];
   if (req.user) {
     next();
   } else {
@@ -43,5 +43,5 @@ exports.update = function(req, res){
   var user = req.body.user;
   req.user.name = user.name;
   req.user.email = user.email;
-  res.redirect(req.get('Referrer') || '/');
+  res.redirect('/users');
 };

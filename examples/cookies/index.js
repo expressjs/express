@@ -33,17 +33,17 @@ app.get('/', function(req, res){
 
 app.get('/forget', function(req, res){
   res.clearCookie('remember');
-  res.redirect(req.get('Referrer') || '/');
+  res.redirect('/');
 });
 
 app.post('/', function(req, res){
   var minute = 60000;
 
   if (req.body && req.body.remember) {
-    res.cookie('remember', 1, { maxAge: minute })
+    res.cookie('remember', 1, { httpOnly: true, maxAge: minute, sameSite: 'lax' })
   }
 
-  res.redirect(req.get('Referrer') || '/');
+  res.redirect('/');
 });
 
 /* istanbul ignore next */

@@ -44,6 +44,8 @@ describe('cookies', function(){
         request(app)
         .get('/forget')
         .set('Cookie', res.headers['set-cookie'][0])
+        .set('Referrer', 'http://example.com/')
+        .expect('Location', '/')
         .expect('Set-Cookie', /remember=;/)
         .expect(302, done)
       })
@@ -54,9 +56,11 @@ describe('cookies', function(){
     it('should set a cookie', function(done){
       request(app)
       .post('/')
+      .set('Referrer', 'http://example.com/')
       .type('urlencoded')
       .send({ remember: 1 })
-      .expect('Set-Cookie', /remember=1/)
+      .expect('Location', '/')
+      .expect('Set-Cookie', /remember=1;.*HttpOnly; SameSite=Lax/)
       .expect(302, done)
     })
 

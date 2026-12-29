@@ -24,7 +24,7 @@ var users = [
 
 function loadUser(req, res, next) {
   // You would fetch your user from the db
-  var user = users[req.params.id];
+  var user = users[parseInt(req.params.id, 10)];
   if (user) {
     req.user = user;
     next();

@@ -32,7 +32,7 @@ app.param(['to', 'from'], function(req, res, next, num, name){
 // Load user by id
 
 app.param('user', function(req, res, next, id){
-  req.user = users[id]
+  req.user = users[parseInt(id, 10)]
   if (req.user) {
     next();
   } else {

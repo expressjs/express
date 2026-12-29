@@ -19,6 +19,14 @@ describe('vhost', function(){
         .set('Host', 'example.com')
         .expect(200, 'requested foo', done)
       })
+
+      it('should respond with plain text', function(done){
+        request(app)
+        .get('/%3Cb%3E')
+        .set('Host', 'example.com')
+        .expect('Content-Type', 'text/plain; charset=utf-8')
+        .expect(200, 'requested <b>', done)
+      })
     })
   })
 

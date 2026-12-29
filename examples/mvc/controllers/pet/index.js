@@ -9,7 +9,7 @@ var db = require('../../db');
 exports.engine = 'ejs';
 
 exports.before = function(req, res, next){
-  var pet = db.pets[req.params.pet_id];
+  var pet = db.pets[Number.parseInt(req.params.pet_id, 10)];
   if (!pet) return next('route');
   req.pet = pet;
   next();

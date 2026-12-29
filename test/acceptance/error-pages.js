@@ -1,6 +1,7 @@
 
 var app = require('../../examples/error-pages')
-  , request = require('supertest');
+  , request = require('supertest')
+  , assert = require('node:assert');
 
 describe('error-pages', function(){
   describe('GET /', function(){
@@ -32,7 +33,28 @@ describe('error-pages', function(){
       it('should respond with 500', function(done){
         request(app)
         .get('/500')
-        .expect(500, done)
+        .expect(500, /keyboard cat!/, done)
+      })
+
+      describe('when "verbose errors" is disabled', function(){
+        before(function(){
+          app.disable('verbose errors')
+        })
+
+        after(function(){
+          app.enable('verbose errors')
+        })
+
+        it('should not include the error message', function(done){
+          request(app)
+          .get('/500')
+          .expect(500)
+          .expect(/An error occurred!/)
+          .expect(function(res){
+            assert.ok(!res.text.includes('keyboard cat!'))
+          })
+          .end(done)
+        })
       })
     })
   })

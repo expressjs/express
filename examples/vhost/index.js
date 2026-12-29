@@ -27,7 +27,7 @@ main.get('/', function(req, res){
 });
 
 main.get('/:sub', function(req, res){
-  res.send('requested ' + req.params.sub);
+  res.type('text/plain').send('requested ' + req.params.sub);
 });
 
 // Redirect app
