@@ -25,6 +25,7 @@ Before you use them in an application, read the [security checklist](https://exp
 - [route-separation](./route-separation) - Organizing routes per each resource
 - [search](./search) - Search API
 - [session](./session) - User sessions
+- [ssl](./ssl) - Serving an app over HTTPS
 - [static-files](./static-files) - Serving static files
 - [vhost](./vhost) - Working with virtual hosts
 - [view-constructor](./view-constructor) - Rendering views dynamically
