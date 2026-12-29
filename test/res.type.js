@@ -2,6 +2,7 @@
 
 const assert = require('node:assert');
 const express = require('../');
+const mime = require('mime-types');
 const request = require('supertest');
 
 describe('res', function () {
@@ -42,6 +43,56 @@ describe('res', function () {
       request(app)
         .get('/')
         .expect('Content-Type', 'application/vnd.amazon.ebook', done);
+    });
+
+    describe('memoisation', function () {
+      const contentType = mime.contentType;
+      let calls;
+
+      beforeEach(function () {
+        calls = [];
+        mime.contentType = function (value) {
+          calls.push(value);
+          return contentType(value);
+        };
+      });
+
+      afterEach(function () {
+        mime.contentType = contentType;
+      });
+
+      function callTwice (type, expected, times, done) {
+        const app = express();
+
+        app.use(function (req, res) {
+          res.type(type).type(type).end();
+        });
+
+        request(app)
+          .get('/')
+          .expect('Content-Type', expected)
+          .end(function (err) {
+            if (err) return done(err);
+            assert.strictEqual(calls.filter((value) => value === type).length, times);
+            done();
+          });
+      }
+
+      it('should resolve an extension once', function (done) {
+        callTwice('webmanifest', 'application/manifest+json; charset=utf-8', 1, done);
+      });
+
+      it('should not keep file names', function (done) {
+        callTwice('foo.webmanifest', 'application/manifest+json; charset=utf-8', 2, done);
+      });
+
+      it('should not keep types with parameters', function (done) {
+        callTwice('multipart/mixed; boundary=foo', 'multipart/mixed; boundary=foo', 2, done);
+      });
+
+      it('should not keep values that are not strings', function (done) {
+        callTwice(['html'], 'application/octet-stream', 2, done);
+      });
     });
 
     describe('edge cases', function () {
