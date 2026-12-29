@@ -2,6 +2,8 @@
 
 const express = require('../');
 const request = require('supertest');
+const cookieParser = require('cookie-parser');
+const assert = require('node:assert');
 
 describe('res', function () {
   describe('.clearCookie(name)', function () {
@@ -51,6 +53,42 @@ describe('res', function () {
 
       app.use(function (req, res) {
         res.clearCookie('sid', { path: '/admin', expires: new Date() }).end();
+      });
+
+      request(app)
+        .get('/')
+        .expect('Set-Cookie', 'sid=; Path=/admin; Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+        .expect(200, done);
+    });
+
+    it('should ignore signed option when secret is not set', function (done) {
+      const app = express();
+      const options = { path: '/admin', signed: true };
+
+      app.use(cookieParser());
+
+      app.use(function (req, res) {
+        res.clearCookie('sid', options);
+        assert.strictEqual(options.signed, true);
+        res.end();
+      });
+
+      request(app)
+        .get('/')
+        .expect('Set-Cookie', 'sid=; Path=/admin; Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+        .expect(200, done);
+    });
+
+    it('should ignore signed option when secret is set', function (done) {
+      const app = express();
+      const options = { path: '/admin', signed: true };
+
+      app.use(cookieParser('foo bar baz'));
+
+      app.use(function (req, res) {
+        res.clearCookie('sid', options);
+        assert.strictEqual(options.signed, true);
+        res.end();
       });
 
       request(app)
