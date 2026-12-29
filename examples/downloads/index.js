@@ -21,8 +21,8 @@ app.get('/', function(req, res){
     '</ul>')
 });
 
-// /files/* is accessed via req.params[0]
-// but here we name it :file
+// the *file wildcard is accessed via req.params.file
+// as an array of path segments
 app.get('/files/*file', function (req, res, next) {
   res.download(req.params.file.join('/'), { root: FILES_DIR }, function (err) {
     if (!err) return; // file sent
