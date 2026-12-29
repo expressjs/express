@@ -12,3 +12,21 @@ rules:
     - error
     - name: Buffer
       message: Use `import { Buffer } from "node:buffer"` instead of the global Buffer.
+overrides:
+  - files: lib/**/*.js
+    plugins: [jsdoc]
+    settings:
+      jsdoc:
+        # allow the blank line between a JSDoc block and its function
+        maxLines: 2
+        tagNamePreference:
+          returns: return
+    rules:
+      jsdoc/check-tag-names: [error, { definedTags: [api] }]
+      jsdoc/require-param: error
+      jsdoc/require-param-name: error
+      jsdoc/require-param-type: error
+      jsdoc/require-returns: error
+      jsdoc/require-returns-check: error
+      jsdoc/require-returns-type: error
+      jsdoc/valid-types: error
