@@ -56,5 +56,34 @@ describe('req', function () {
         .get('/')
         .expect(500, /TypeError: name must be a string to req.get/, done);
     });
+
+    it('should return undefined for Object.prototype properties when missing', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        assert.strictEqual(req.get('constructor'), undefined);
+        assert.strictEqual(req.get('Constructor'), undefined);
+        assert.strictEqual(req.get('__proto__'), undefined);
+        assert.strictEqual(req.header('constructor'), undefined);
+        res.end();
+      });
+
+      request(app)
+        .get('/')
+        .expect(200, done);
+    });
+
+    it('should return the header value when an Object.prototype-named header is sent', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.end(req.get('Constructor'));
+      });
+
+      request(app)
+        .get('/')
+        .set('Constructor', 'custom')
+        .expect('custom', done);
+    });
   });
 });
