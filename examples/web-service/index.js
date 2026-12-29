@@ -62,11 +62,11 @@ var users = [
   , { name: 'jane' }
 ];
 
-var userRepos = {
-  tobi: [repos[0], repos[1]]
-  , loki: [repos[1]]
-  , jane: [repos[2]]
-};
+var userRepos = new Map([
+  ['tobi', [repos[0], repos[1]]],
+  ['loki', [repos[1]]],
+  ['jane', [repos[2]]]
+]);
 
 // we now can assume the api key is valid,
 // and simply expose the data
@@ -84,9 +84,7 @@ app.get('/api/repos', function (req, res) {
 // example: http://localhost:3000/api/user/tobi/repos/?api-key=foo
 app.get('/api/user/:name/repos', function(req, res, next){
   var name = req.params.name;
-  var user = Object.prototype.hasOwnProperty.call(userRepos, name)
-    ? userRepos[name]
-    : undefined;
+  var user = userRepos.get(name);
 
   if (user) res.send(user);
   else next();
