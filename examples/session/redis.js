@@ -1,4 +1,4 @@
-'use strict'
+'use strict';
 
 // install redis first:
 // https://redis.io/
@@ -11,19 +11,19 @@
  * Module dependencies.
  */
 
-var express = require('../..');
-var logger = require('morgan');
-var session = require('express-session');
+const express = require('../..');
+const logger = require('morgan');
+const session = require('express-session');
 
-var RedisStore = require('connect-redis').RedisStore;
-var redis = require('redis');
+const RedisStore = require('connect-redis').RedisStore;
+const redis = require('redis');
 
 // create the redis client used by the session store
-var redisClient = redis.createClient();
+const redisClient = redis.createClient();
 redisClient.on('error', console.error);
 redisClient.connect();
 
-var app = express();
+const app = express();
 
 app.use(logger('dev'));
 
@@ -35,8 +35,8 @@ app.use(session({
   store: new RedisStore({ client: redisClient })
 }));
 
-app.get('/', function(req, res){
-  var body = '';
+app.get('/', function (req, res) {
+  let body = '';
   if (req.session.views) {
     ++req.session.views;
   } else {
