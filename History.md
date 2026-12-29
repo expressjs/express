@@ -1,3 +1,22 @@
+# Unreleased Changes
+
+## ⚠️ Breaking changes
+
+* Remove `res.jsonp()` and the `jsonp callback name` setting. Use `res.json()` instead, and enable CORS if the response is requested from another origin
+
+    ```js
+    // before
+    app.get('/user', (req, res) => {
+      res.jsonp({ name: 'tobi' });
+    });
+
+    // after
+    const cors = require('cors');
+    app.get('/user', cors({ origin: 'https://example.com' }), (req, res) => {
+      res.json({ name: 'tobi' });
+    });
+    ```
+
 5.3.0
 =====
 
