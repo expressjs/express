@@ -79,7 +79,7 @@ app.use(function(req, res, next){
 // error-handling middleware, take the same form
 // as regular middleware, however they require an
 // arity of 4, aka the signature (err, req, res, next).
-// when connect has an error, it will invoke ONLY error-handling
+// when express has an error, it will invoke ONLY error-handling
 // middleware.
 
 // If we were to next() here any remaining non-error-handling

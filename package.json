@@ -68,6 +68,7 @@
     "cookie-session": "2.1.1",
     "ejs": "^3.1.10",
     "eslint": "8.47.0",
+    "eslint-plugin-jsdoc": "50.8.0",
     "express-session": "^1.18.1",
     "hbs": "4.4.0",
     "marked": "^15.0.3",

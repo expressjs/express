@@ -20,8 +20,6 @@ var app = express();
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// npm install redis
-
 /**
  * Redis Initialization
  */
@@ -57,17 +55,6 @@ app.get('/search/{:query}', function (req, res, next) {
       console.error(`Redis error for query "${query}":`, err);
       next(err);
     });
-});
-
-/**
- * GET client javascript. Here we use sendFile()
- * because serving __dirname with the static() middleware
- * would also mean serving our server "index.js" and the "search.jade"
- * template.
- */
-
-app.get('/client.js', function(req, res){
-  res.sendFile(path.join(__dirname, 'client.js'));
 });
 
 /**
