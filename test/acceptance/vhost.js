@@ -19,6 +19,13 @@ describe('vhost', function(){
         .set('Host', 'example.com')
         .expect(200, 'requested foo', done)
       })
+
+      it('should escape html', function(done){
+        request(app)
+        .get('/%3Cb%3E')
+        .set('Host', 'example.com')
+        .expect(200, 'requested &lt;b&gt;', done)
+      })
     })
   })
 

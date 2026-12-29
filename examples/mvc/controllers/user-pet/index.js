@@ -10,7 +10,7 @@ exports.name = 'pet';
 exports.prefix = '/user/:user_id';
 
 exports.create = function(req, res, next){
-  var id = req.params.user_id;
+  var id = Number.parseInt(req.params.user_id, 10);
   var user = db.users[id];
   var body = req.body;
   if (!user) return next('route');

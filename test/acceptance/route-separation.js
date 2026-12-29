@@ -1,4 +1,5 @@
 
+var assert = require('node:assert')
 var app = require('../../examples/route-separation')
 var request = require('supertest')
 
@@ -68,6 +69,20 @@ describe('route-separation', function () {
         request(app)
         .get('/user/0')
         .expect(200, /tj-invalid@vision-media\.ca/, done)
+      })
+    })
+
+    it('should 404 with Array.prototype property names', function (done) {
+      request(app)
+      .put('/user/__proto__/edit')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send({ user: { name: 'polluted' } })
+      .expect(404, function (err) {
+        var name = [].name
+        delete Array.prototype.name
+        if (err) return done(err)
+        assert.strictEqual(name, undefined)
+        done()
       })
     })
   })

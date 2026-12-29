@@ -13,7 +13,7 @@ exports.before = function(req, res, next){
   if (!id) return next();
   // pretend to query a database...
   process.nextTick(function(){
-    req.user = db.users[id];
+    req.user = db.users[Number.parseInt(id, 10)];
     // can't find that user
     if (!req.user) return next('route');
     // found it, move on to the routes

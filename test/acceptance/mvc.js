@@ -1,5 +1,6 @@
 
-var request = require('supertest')
+var assert = require('node:assert')
+  , request = require('supertest')
   , app = require('../../examples/mvc');
 
 describe('mvc', function(){
@@ -40,6 +41,20 @@ describe('mvc', function(){
         request(app)
         .get('/pet/3/edit')
         .expect(200, /Boots/, done)
+      })
+    })
+
+    it('should 404 with Array.prototype property names', function (done) {
+      request(app)
+      .put('/pet/__proto__')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send({ pet: { name: 'polluted' } })
+      .expect(404, function (err) {
+        var name = [].name
+        delete Array.prototype.name
+        if (err) return done(err)
+        assert.strictEqual(name, undefined)
+        done()
       })
     })
   })
@@ -112,6 +127,20 @@ describe('mvc', function(){
         .expect(200, /Tobo/, done)
       })
     })
+
+    it('should 404 with Array.prototype property names', function (done) {
+      request(app)
+      .put('/user/__proto__')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send({ user: { name: 'polluted' } })
+      .expect(404, function (err) {
+        var name = [].name
+        delete Array.prototype.name
+        if (err) return done(err)
+        assert.strictEqual(name, undefined)
+        done()
+      })
+    })
   })
 
   describe('POST /user/:id/pet', function(){
@@ -127,6 +156,14 @@ describe('mvc', function(){
         .get('/user/2')
         .expect(200, /Snickers/, done)
       })
+    })
+
+    it('should 404 with Array.prototype property names', function(done){
+      request(app)
+      .post('/user/__proto__/pet')
+      .set('Content-Type', 'application/x-www-form-urlencoded')
+      .send({ pet: { name: 'Snickers' }})
+      .expect(404, done)
     })
   })
 })

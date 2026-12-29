@@ -50,6 +50,11 @@ GithubView.prototype.render = function(options, fn){
   }
 
   var req = https.request(opts, function(res) {
+    if (res.statusCode !== 200) {
+      res.resume();
+      return callback(new Error('Failed to fetch ' + opts.path + ': ' + res.statusCode));
+    }
+
     var buf = '';
     res.setEncoding('utf8');
     res.on('data', function(str){ buf += str });

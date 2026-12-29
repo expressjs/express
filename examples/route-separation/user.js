@@ -13,8 +13,8 @@ exports.list = function(req, res){
 
 exports.load = function(req, res, next){
   var id = req.params.id;
-  if (/^\d+$/.test(id) && Object.prototype.hasOwnProperty.call(users, id)) {
-    req.user = users[id];
+  req.user = users[Number.parseInt(id, 10)];
+  if (req.user) {
     next();
   } else {
     var err = new Error('cannot find user ' + id);
