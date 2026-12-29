@@ -1,12 +1,11 @@
-'use strict'
+'use strict';
 const express = require('../.');
 const request = require('supertest');
 
 describe('res', function () {
   describe('.status(code)', function () {
-
     it('should set the status code when valid', function (done) {
-      var app = express();
+      const app = express();
 
       app.use(function (req, res) {
         res.status(200).end();
@@ -17,108 +16,108 @@ describe('res', function () {
         .expect(200, done);
     });
 
-    describe('accept valid ranges', function() {
+    describe('accept valid ranges', function () {
       // not testing w/ 100, because that has specific meaning and behavior in Node as Expect: 100-continue
       it('should set the response status code to 101', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(101).end()
-        })
+          res.status(101).end();
+        });
 
         request(app)
           .get('/')
-          .expect(101, done)
-      })
+          .expect(101, done);
+      });
 
       it('should set the response status code to 201', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(201).end()
-        })
+          res.status(201).end();
+        });
 
         request(app)
           .get('/')
-          .expect(201, done)
-      })
+          .expect(201, done);
+      });
 
       it('should set the response status code to 302', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(302).end()
-        })
+          res.status(302).end();
+        });
 
         request(app)
           .get('/')
-          .expect(302, done)
-      })
+          .expect(302, done);
+      });
 
       it('should set the response status code to 403', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(403).end()
-        })
+          res.status(403).end();
+        });
 
         request(app)
           .get('/')
-          .expect(403, done)
-      })
+          .expect(403, done);
+      });
 
       it('should set the response status code to 501', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(501).end()
-        })
+          res.status(501).end();
+        });
 
         request(app)
           .get('/')
-          .expect(501, done)
-      })
+          .expect(501, done);
+      });
 
       it('should set the response status code to 700', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(700).end()
-        })
+          res.status(700).end();
+        });
 
         request(app)
           .get('/')
-          .expect(700, done)
-      })
+          .expect(700, done);
+      });
 
       it('should set the response status code to 800', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(800).end()
-        })
+          res.status(800).end();
+        });
 
         request(app)
           .get('/')
-          .expect(800, done)
-      })
+          .expect(800, done);
+      });
 
       it('should set the response status code to 900', function (done) {
-        var app = express()
+        const app = express();
 
         app.use(function (req, res) {
-          res.status(900).end()
-        })
+          res.status(900).end();
+        });
 
         request(app)
           .get('/')
-          .expect(900, done)
-      })
-    })
+          .expect(900, done);
+      });
+    });
 
     describe('invalid status codes', function () {
       it('should raise error for status code below 100', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(99).end();
@@ -130,7 +129,7 @@ describe('res', function () {
       });
 
       it('should raise error for status code above 999', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(1000).end();
@@ -142,7 +141,7 @@ describe('res', function () {
       });
 
       it('should raise error for non-integer status codes', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(200.1).end();
@@ -154,7 +153,7 @@ describe('res', function () {
       });
 
       it('should raise error for undefined status code', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(undefined).end();
@@ -166,7 +165,7 @@ describe('res', function () {
       });
 
       it('should raise error for null status code', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(null).end();
@@ -178,10 +177,10 @@ describe('res', function () {
       });
 
       it('should raise error for string status code', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
-          res.status("200").end();
+          res.status('200').end();
         });
 
         request(app)
@@ -190,7 +189,7 @@ describe('res', function () {
       });
 
       it('should raise error for NaN status code', function (done) {
-        var app = express();
+        const app = express();
 
         app.use(function (req, res) {
           res.status(NaN).end();
@@ -203,4 +202,3 @@ describe('res', function () {
     });
   });
 });
-

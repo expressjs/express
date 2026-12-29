@@ -1,13 +1,13 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../..');
-var logger = require('morgan');
-var path = require('node:path');
-var app = express();
+const express = require('../..');
+const logger = require('morgan');
+const path = require('node:path');
+const app = express();
 
 // log requests
 app.use(logger('dev'));
@@ -22,7 +22,7 @@ app.use(logger('dev'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // if you wanted to "prefix" you may use
-// the mounting feature of Connect, for example
+// the mounting feature of Express, for example
 // "GET /static/js/app.js" instead of "GET /js/app.js".
 // The mount-path "/static" is simply removed before
 // passing control to the express.static() middleware,

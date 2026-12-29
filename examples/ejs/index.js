@@ -1,13 +1,13 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../../');
-var path = require('node:path');
+const express = require('../../');
+const path = require('node:path');
 
-var app = module.exports = express();
+const app = module.exports = express();
 
 // Register ejs as .html. If we did
 // not call this, we would need to
@@ -36,22 +36,22 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.set('view engine', 'html');
 
 // Placeholder users
-var users = [
+const users = [
   { name: 'tobi', email: 'tobi@learnboost.com' },
   { name: 'loki', email: 'loki@learnboost.com' },
   { name: 'jane', email: 'jane@learnboost.com' }
 ];
 
-app.get('/', function(req, res){
+app.get('/', function (req, res) {
   res.render('users', {
-    users: users,
-    title: "EJS example",
-    header: "Some users"
+    users,
+    title: 'EJS example',
+    header: 'Some users'
   });
 });
 
 /* istanbul ignore next */
-if (!module.parent) {
+if (require.main === module) {
   app.listen(3000);
   console.log('Express started on port 3000');
 }
