@@ -60,7 +60,7 @@ app.use(function(req, res, next){
   res.locals.hasMessages = !! msgs.length;
 
   /* This is equivalent:
-   res.locals({
+   Object.assign(res.locals, {
      messages: msgs,
      hasMessages: !! msgs.length
    });
