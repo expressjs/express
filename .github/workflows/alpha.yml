@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - master
-      - develop
-      - '4.x'
-      - '5.x'
-      - '5.0'
     paths-ignore:
       - '*.md'
   pull_request:
@@ -30,16 +26,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        # Node.js 27 is in Alpha (Oct 2026 - Mar 2027), with 27.0.0 planned for April 2027.
-        # Workaround for actions/setup-node#1657: `27`, `27.0.0` and `27.0.0-alpha`
-        # are not recognized yet, but `latest` currently resolves to the newest Alpha.
-        # Once setup-node adds `allow-prereleases: true`, switch to `node-version: 27`.
-        node-version: [latest]
+        # Move to ci.yml once Node.js 27 leaves the Alpha phase (April 2027)
+        node-version: [27]
 
     name: Node.js ${{ matrix.node-version }} - ${{ matrix.os }}
 
     runs-on: ${{ matrix.os }}
 
+    # Alpha releases can break, so don't fail the workflow
     continue-on-error: true
 
     steps:
@@ -48,27 +42,13 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
-
-      - name: Assert Node.js 27
-        shell: bash
-        run: node -e "if (process.versions.node.split('.')[0] !== '27') { console.error('Expected Node 27, got ' + process.version); process.exit(1) }"
-
-      - name: Configure npm loglevel
-        run: |
-          npm config set loglevel error
-        shell: bash
+          allow-alpha: true
 
       - name: Install dependencies
         run: npm install
 
-      - name: Output Node and NPM versions
-        run: |
-          echo "Node.js version: $(node -v)"
-          echo "NPM version: $(npm -v)"
-
       - name: Run tests
-        shell: bash
-        run: npm run test-ci
+        run: npm test
