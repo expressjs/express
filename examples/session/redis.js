@@ -1,5 +1,12 @@
 'use strict'
 
+// install redis first:
+// https://redis.io/
+
+// then:
+// $ npm install redis
+// $ redis-server
+
 /**
  * Module dependencies.
  */
@@ -8,12 +15,13 @@ var express = require('../..');
 var logger = require('morgan');
 var session = require('express-session');
 
-// connect-redis v9+ uses a named export and requires a Redis client instance
-var { RedisStore } = require('connect-redis');
-var { createClient } = require('redis');
+var RedisStore = require('connect-redis').RedisStore;
+var redis = require('redis');
 
-var redisClient = createClient();
-redisClient.connect().catch(console.error);
+// create the redis client used by the session store
+var redisClient = redis.createClient();
+redisClient.on('error', console.error);
+redisClient.connect();
 
 var app = express();
 
