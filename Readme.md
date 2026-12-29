@@ -12,6 +12,7 @@
 - [Installation](#installation)
 - [Features](#features)
 - [Docs \& Community](#docs--community)
+- [Quick Start](#quick-start)
 - [Philosophy](#philosophy)
 - [Examples](#examples)
 - [Contributing](#contributing)
@@ -83,6 +84,14 @@ for more information.
   * [GitHub Discussions](https://github.com/expressjs/discussions) for discussion on the development and usage of Express
 
 **PROTIP** Be sure to read the [migration guide to v5](https://expressjs.com/en/guide/migrating-5)
+
+## Quick Start
+
+  To create your first application, follow the getting started guides:
+
+  * [Installing](https://expressjs.com/en/starter/installing/)
+  * [Hello world](https://expressjs.com/en/starter/hello-world/)
+  * [Basic routing](https://expressjs.com/en/starter/basic-routing/)
 
 ## Philosophy
 
