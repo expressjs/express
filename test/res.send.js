@@ -275,6 +275,43 @@ describe('res', function () {
         .expect(utils.shouldNotHaveHeader('Content-Type'))
         .expect(utils.shouldNotHaveHeader('Content-Length'))
         .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(204, '', done);
+    });
+
+    it('should not invoke custom etag function', function (done) {
+      const app = express();
+      let called = false;
+
+      app.set('etag', function () {
+        called = true;
+        return '"custom"';
+      });
+
+      app.use(function (req, res) {
+        res.status(204).send('foo');
+      });
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(204, '', function (err) {
+          if (err) return done(err);
+          assert.strictEqual(called, false);
+          done();
+        });
+    });
+
+    it('should preserve manually set ETag', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.status(204).set('ETag', '"custom"').send('foo');
+      });
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
         .expect(204, '', done);
     });
   });
@@ -290,6 +327,21 @@ describe('res', function () {
       request(app)
         .get('/')
         .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect('Content-Length', '0')
+        .expect(205, '', done);
+    });
+
+    it('should preserve manually set ETag', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.status(205).set('ETag', '"custom"').send('foo');
+      });
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
         .expect('Content-Length', '0')
         .expect(205, '', done);
     });
@@ -308,6 +360,70 @@ describe('res', function () {
         .expect(utils.shouldNotHaveHeader('Content-Type'))
         .expect(utils.shouldNotHaveHeader('Content-Length'))
         .expect(utils.shouldNotHaveHeader('Transfer-Encoding'))
+        .expect(304, '', done);
+    });
+
+    it('should generate the same ETag as 200 when a representation body is supplied', function (done) {
+      const app = express();
+      const modified = 'Wed, 01 Jan 2025 00:00:00 GMT';
+
+      app.get('/item', function (req, res) {
+        res.set('Last-Modified', modified);
+        if (Date.parse(req.get('If-Modified-Since')) >= Date.parse(modified)) {
+          res.status(304);
+        }
+        res.send('stable representation');
+      });
+
+      request(app)
+        .get('/item')
+        .expect(200, 'stable representation', function (err, res200) {
+          if (err) return done(err);
+          assert.ok(res200.headers.etag);
+
+          request(app)
+            .get('/item')
+            .set('If-Modified-Since', modified)
+            .expect('ETag', res200.headers.etag)
+            .expect(utils.shouldNotHaveHeader('Content-Type'))
+            .expect(utils.shouldNotHaveHeader('Content-Length'))
+            .expect(304, '', done);
+        });
+    });
+
+    it('should not generate an ETag when no body is supplied', function (done) {
+      const app = express();
+      let called = false;
+
+      app.set('etag', function () {
+        called = true;
+        return '"custom"';
+      });
+
+      app.use(function (req, res) {
+        res.status(304).send();
+      });
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(304, '', function (err) {
+          if (err) return done(err);
+          assert.strictEqual(called, false);
+          done();
+        });
+    });
+
+    it('should preserve manually set ETag', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.status(304).set('ETag', '"custom"').send('foo');
+      });
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
         .expect(304, '', done);
     });
   });
