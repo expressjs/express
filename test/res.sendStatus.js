@@ -1,5 +1,6 @@
 'use strict';
 
+const assert = require('node:assert');
 const express = require('..');
 const request = require('supertest');
 const utils = require('./support/utils');
@@ -69,6 +70,61 @@ describe('res', function () {
       request(app)
         .get('/')
         .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(utils.shouldNotHaveHeader('Content-Type'))
+        .expect(utils.shouldNotHaveHeader('Content-Length'))
+        .expect(304, '', done);
+    });
+
+    it('should not invoke custom etag function for 304', function (done) {
+      const app = express();
+      let called = false;
+
+      app.set('etag', function () {
+        called = true;
+        return '"custom"';
+      });
+
+      app.use(function (req, res) {
+        res.sendStatus(304);
+      });
+
+      request(app)
+        .get('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(304, '', function (err) {
+          if (err) return done(err);
+          assert.strictEqual(called, false);
+          done();
+        });
+    });
+
+    it('should not generate an ETag for 304 on HEAD', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.sendStatus(304);
+      });
+
+      request(app)
+        .head('/')
+        .expect(utils.shouldNotHaveHeader('ETag'))
+        .expect(utils.shouldNotHaveHeader('Content-Type'))
+        .expect(utils.shouldNotHaveHeader('Content-Length'))
+        .expect(304, done);
+    });
+
+    it('should preserve manually set ETag for 304', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        res.set('ETag', '"custom"').sendStatus(304);
+      });
+
+      request(app)
+        .get('/')
+        .expect('ETag', '"custom"')
+        .expect(utils.shouldNotHaveHeader('Content-Type'))
+        .expect(utils.shouldNotHaveHeader('Content-Length'))
         .expect(304, '', done);
     });
 
