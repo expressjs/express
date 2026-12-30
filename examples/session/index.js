@@ -1,16 +1,9 @@
-'use strict'
+'use strict';
 
-// install redis first:
-// https://redis.io/
+const express = require('../..');
+const session = require('express-session');
 
-// then:
-// $ npm install redis
-// $ redis-server
-
-var express = require('../..');
-var session = require('express-session');
-
-var app = express();
+const app = express();
 
 // Populates req.session
 app.use(session({
@@ -19,8 +12,8 @@ app.use(session({
   secret: 'keyboard cat'
 }));
 
-app.get('/', function(req, res){
-  var body = '';
+app.get('/', function (req, res) {
+  let body = '';
   if (req.session.views) {
     ++req.session.views;
   } else {
@@ -31,7 +24,7 @@ app.get('/', function(req, res){
 });
 
 /* istanbul ignore next */
-if (!module.parent) {
+if (require.main === module) {
   app.listen(3000);
   console.log('Express started on port 3000');
 }

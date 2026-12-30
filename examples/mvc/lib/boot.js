@@ -1,27 +1,27 @@
-'use strict'
+'use strict';
 
 /**
  * Module dependencies.
  */
 
-var express = require('../../..');
-var fs = require('node:fs');
-var path = require('node:path');
+const express = require('../../..');
+const fs = require('node:fs');
+const path = require('node:path');
 
-module.exports = function(parent, options){
-  var dir = path.join(__dirname, '..', 'controllers');
-  var verbose = options.verbose;
-  fs.readdirSync(dir).forEach(function(name){
-    var file = path.join(dir, name)
+module.exports = function (parent, options) {
+  const dir = path.join(__dirname, '..', 'controllers');
+  const verbose = options.verbose;
+  fs.readdirSync(dir).forEach(function (name) {
+    const file = path.join(dir, name);
     if (!fs.statSync(file).isDirectory()) return;
     verbose && console.log('\n   %s:', name);
-    var obj = require(file);
-    var name = obj.name || name;
-    var prefix = obj.prefix || '';
-    var app = express();
-    var handler;
-    var method;
-    var url;
+    const obj = require(file);
+    name = obj.name || name;
+    const prefix = obj.prefix || '';
+    const app = express();
+    let handler;
+    let method;
+    let url;
 
     // allow specifying the view engine
     if (obj.engine) app.set('view engine', obj.engine);
@@ -29,7 +29,7 @@ module.exports = function(parent, options){
 
     // generate routes based
     // on the exported methods
-    for (var key in obj) {
+    for (const key in obj) {
       // "reserved" exports
       if (~['name', 'prefix', 'engine', 'before'].indexOf(key)) continue;
       // route exports
