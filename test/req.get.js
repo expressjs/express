@@ -33,6 +33,20 @@ describe('req', function () {
         .expect('http://foobar.com', done);
     });
 
+    it('should ignore inherited Object.prototype properties', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        assert.strictEqual(req.get('constructor'), undefined);
+        assert.strictEqual(req.get('__proto__'), undefined);
+        res.end('ok');
+      });
+
+      request(app)
+        .get('/')
+        .expect(200, 'ok', done);
+    });
+
     it('should throw missing header name', function (done) {
       const app = express();
 
