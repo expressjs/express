@@ -61,13 +61,18 @@ describe('app.path()', function () {
     const app = express();
     const blog = express();
     const blogAdmin = express();
+    const fallback = express();
 
     app.use('/blog', blog);
+    app.use(fallback);
     blog.use('/admin', blogAdmin);
 
     assert.strictEqual(app.path(), '');
     assert.strictEqual(blog.path(), '/blog');
     assert.strictEqual(blogAdmin.path(), '/blog/admin');
+    assert.strictEqual(fallback.path(), '');
+    blog.use('/', fallback);
+    assert.strictEqual(fallback.path(), '/blog');
   });
 });
 
