@@ -1,5 +1,6 @@
 'use strict';
 
+const assert = require('node:assert');
 const express = require('..');
 const path = require('node:path');
 const request = require('supertest');
@@ -318,6 +319,24 @@ describe('res', function () {
       request(app)
         .get('/')
         .expect('<p>jane</p>', done);
+    });
+
+    it('should not mutate the options object', function (done) {
+      const app = createApp();
+
+      app.set('views', path.join(__dirname, 'fixtures'));
+      const options = { user: { name: 'tobi' } };
+      const optionsCopy = { ...options };
+
+      app.use(function (req, res) {
+        res.locals.foo = 'bar';
+        res.render('user.tmpl', options);
+      });
+
+      request(app)
+        .get('/')
+        .expect(() => assert.deepStrictEqual(options, optionsCopy))
+        .end(done);
     });
   });
 
