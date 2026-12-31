@@ -169,6 +169,27 @@ describe('res', function () {
     });
 
     describe('with "headers" option', function () {
+      it('should merge headers from frozen options', function (done) {
+        const app = express();
+        const options = Object.freeze({
+          root: FIXTURES_PATH,
+          headers: {
+            'Content-Disposition': 'inline',
+            'X-Report': 'orders'
+          }
+        });
+
+        app.get('/', function (req, res) {
+          res.download('user.html', options);
+        });
+
+        request(app)
+          .get('/')
+          .expect('X-Report', 'orders')
+          .expect('Content-Disposition', 'attachment; filename=user.html')
+          .expect(200, '<p>{{user.name}}</p>', done);
+      });
+
       it('should set headers on response', function (done) {
         const app = express();
 
