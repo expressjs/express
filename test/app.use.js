@@ -34,6 +34,26 @@ describe('app', function () {
         .expect('blog', done);
     });
 
+    it('should not throw when headers are already sent', function (done) {
+      const blog = express();
+      const app = express();
+
+      app.use(function (req, res, next) {
+        res.flushHeaders();
+        next();
+      });
+
+      blog.get('/blog', function (req, res) {
+        res.end('blog');
+      });
+
+      app.use(blog);
+
+      request(app)
+        .get('/blog')
+        .expect(200, 'blog', done);
+    });
+
     it('should support mount-points', function (done) {
       const blog = express();
       const forum = express();

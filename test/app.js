@@ -2,6 +2,7 @@
 
 const assert = require('node:assert');
 const express = require('..');
+const http = require('node:http');
 const request = require('supertest');
 
 describe('app', function () {
@@ -20,6 +21,23 @@ describe('app', function () {
     request(express())
       .get('/')
       .expect(404, done);
+  });
+
+  it('should not throw when headers are already sent', function (done) {
+    const app = express();
+
+    app.get('/', function (req, res) {
+      res.end('ok');
+    });
+
+    const server = http.createServer(function (req, res) {
+      res.flushHeaders();
+      app(req, res);
+    });
+
+    request(server)
+      .get('/')
+      .expect(200, 'ok', done);
   });
 });
 
