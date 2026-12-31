@@ -34,3 +34,15 @@ describe('View', function () {
     });
   });
 });
+
+describe('View (missing engines/root)', function () {
+  it('should not throw when options.engines is omitted', function () {
+    const view = new View('foo.ejs', { defaultEngine: 'ejs' });
+    assert.ok(view.engine);
+  });
+
+  it('should not throw when options.root is omitted', function () {
+    const view = new View('foo.ejs', { defaultEngine: 'ejs' });
+    assert.strictEqual(view.lookup('foo.ejs'), undefined);
+  });
+});
