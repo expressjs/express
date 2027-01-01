@@ -20,6 +20,20 @@ describe('req', function () {
         .expect('application/json', done);
     });
 
+    it('should not return inherited Object.prototype properties', function (done) {
+      const app = express();
+
+      app.use(function (req, res) {
+        assert.strictEqual(req.get('constructor'), undefined);
+        assert.strictEqual(req.get('__proto__'), undefined);
+        res.end('ok');
+      });
+
+      request(app)
+        .get('/')
+        .expect('ok', done);
+    });
+
     it('should special-case Referer', function (done) {
       const app = express();
 
